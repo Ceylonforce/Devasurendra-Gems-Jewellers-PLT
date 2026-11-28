@@ -1,0 +1,84 @@
+"use client";
+
+import { motion, useScroll, useTransform } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+
+interface ParallaxImage {
+  src: string;
+  alt: string;
+}
+
+interface ZoomParallaxProps {
+  images: ParallaxImage[];
+}
+
+export function ZoomParallax({ images }: ZoomParallaxProps) {
+  const container = useRef<HTMLDivElement>(null);
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 639px)");
+    const update = () => setIsMobile(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
+
+  const { scrollYProgress } = useScroll({
+    target: container,
+    offset: ["start start", "end end"],
+  });
+
+  const desktopScaleTargets = [4, 5, 6, 5, 6, 8, 9];
+  const mobileScaleTargets = [2.2, 2.5, 2.8, 2.5, 2.8, 3.2, 3.5];
+  const scales = desktopScaleTargets.map((target, index) =>
+    useTransform(scrollYProgress, [0, 1], [1, (isMobile ? mobileScaleTargets : desktopScaleTargets)[index]])
+  );
+
+  return (
+    <div ref={container} className="relative h-[320vh] bg-background sm:h-[300vh]">
+      <div className="sticky top-0 h-[100svh] min-h-[620px] overflow-hidden">
+        {images.map(({ src, alt }, index) => (
+          <motion.div
+            key={`${src}-${index}`}
+            style={{ scale: scales[index % scales.length] }}
+            className={`absolute inset-0 flex h-full w-full items-center justify-center ${
+              index === 1 ? "[&>div]:!-top-[28vh] [&>div]:!left-[18vw] sm:[&>div]:!left-[5vw] sm:[&>div]:!w-[35vw]" : ""
+            } ${
+              index === 2 ? "[&>div]:!-top-[8vh] [&>div]:!-left-[30vw] sm:[&>div]:!h-[45vh] sm:[&>div]:!w-[20vw]" : ""
+            } ${
+              index === 3 ? "[&>div]:!left-[34vw] sm:[&>div]:!left-[27.5vw] sm:[&>div]:!w-[25vw]" : ""
+            } ${
+              index === 4 ? "[&>div]:!top-[28vh] [&>div]:!left-[14vw] sm:[&>div]:!left-[5vw] sm:[&>div]:!w-[20vw]" : ""
+            } ${
+              index === 5 ? "[&>div]:!top-[28vh] [&>div]:!-left-[30vw] sm:[&>div]:!-left-[22.5vw] sm:[&>div]:!w-[30vw]" : ""
+            } ${
+              index === 6 ? "[&>div]:!top-[22vh] [&>div]:!left-[31vw] sm:[&>div]:!left-[25vw] sm:[&>div]:!w-[15vw]" : ""
+            }`}
+          >
+            <div className="relative h-[34vh] w-[52vw] overflow-hidden rounded-sm border border-foreground/10 bg-muted shadow-2xl sm:h-[30vh] sm:w-[32vw] md:h-[30vh] md:w-[28vw]">
+              <img src={src} alt={alt} loading={index === 0 ? "eager" : "lazy"} className="h-full w-full object-cover transition-transform duration-700 hover:scale-105" />
+            </div>
+          </motion.div>
+        ))}
+        <div className="pointer-events-none absolute inset-x-0 bottom-10 z-10 text-center">
+          <p className="text-xs uppercase tracking-[0.35em] text-white/70">A living collection of light</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const jewelryImages: ParallaxImage[] = [
+  { src: "/images/4312e1bb-e030-4528-b6df-8a6ea69fe384.png", alt: "Luxury gemstone ring" },
+  { src: "/images/b2401fa5-4eac-465f-b1f9-014aadc182ee.png", alt: "Diamond necklace" },
+  { src: "/images/dd1b32a8-3722-4ea2-8808-10d53532809d.png", alt: "Emerald bracelet" },
+  { src: "/images/61af06cc-84d0-4031-a0ed-76fc43b1c1e1.png", alt: "Ruby pendant" },
+  { src: "/images/249083d2-c49c-4c06-a125-376284d90c42.png", alt: "Sapphire earrings" },
+  { src: "/images/7638f650-8586-4403-8c13-141921a04f9d.png", alt: "Gold jewellery set" },
+  { src: "/images/5b3bdb95-fac7-4d22-aa97-98b5d547b2db.png", alt: "Pearl jewellery collection" },
+];
+
+export function JewelryZoomParallax() {
+  return <ZoomParallax images={jewelryImages} />;
+}
