@@ -25,11 +25,13 @@ const initialProducts: Product[] = initialProductsData as Product[];
 
 const baseCategories = ["All", "Rings", "Necklaces", "Earrings", "Bracelets", "Loose Gemstones", "Bridal Sets"];
 const baseGems = ["All", "Sapphire", "Ruby", "Emerald", "Diamond", "Moonstone", "Topaz"];
+const baseMetals = ["All", "18k Gold", "22k Gold", "Rose Gold", "White Gold", "Platinum", "Silver"];
 
 export function FeaturedProductsSection() {
   const [products, setProducts] = useState<Product[]>(initialProducts);
   const [category, setCategory] = useState("All");
   const [gem, setGem] = useState("All");
+  const [metal, setMetal] = useState("All");
   const [sort, setSort] = useState("Featured");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [active, setActive] = useState<Product | null>(null);
@@ -83,10 +85,21 @@ export function FeaturedProductsSection() {
     return combined;
   }, [products]);
 
+  const dynamicMetals = useMemo(() => {
+    const custom = products.map((p) => p.metal).filter(Boolean);
+    const combined = Array.from(new Set([...baseMetals, ...custom]));
+    return combined;
+  }, [products]);
+
   const visible = useMemo(() => {
-    const filtered = products.filter((p) => (category === "All" || p.category === category) && (gem === "All" || p.gem === gem));
+    const filtered = products.filter(
+      (p) =>
+        (category === "All" || p.category === category) &&
+        (gem === "All" || p.gem === gem) &&
+        (metal === "All" || p.metal === metal)
+    );
     return [...filtered].sort((a, b) => sort === "Price, low to high" ? a.price - b.price : sort === "Price, high to low" ? b.price - a.price : 0);
-  }, [products, category, gem, sort]);
+  }, [products, category, gem, metal, sort]);
 
   const toggleWishlist = (id: string | number) => setWishlist((items) => items.includes(id) ? items.filter((item) => item !== id) : [...items, id]);
 
@@ -186,10 +199,17 @@ export function FeaturedProductsSection() {
             <div>
               <p className="mb-3 text-xs font-semibold uppercase tracking-widest">Metal</p>
               <div className="flex flex-wrap gap-2">
-                {["18k Gold", "22k Gold", "Rose Gold", "White Gold", "Platinum", "Silver"].map((item) => (
-                  <span key={item} className="rounded-full border border-border px-3 py-1.5 text-xs text-muted-foreground">
+                {dynamicMetals.map((item) => (
+                  <button
+                    key={item}
+                    type="button"
+                    onClick={() => setMetal(item)}
+                    className={`rounded-full border px-3 py-1.5 text-xs transition-colors ${
+                      metal === item ? "border-foreground bg-foreground text-background" : "border-border hover:border-foreground"
+                    }`}
+                  >
                     {item}
-                  </span>
+                  </button>
                 ))}
               </div>
             </div>
