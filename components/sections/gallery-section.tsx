@@ -9,10 +9,10 @@ export function GallerySection() {
   const rafRef = useRef<number | null>(null);
 
   const images = [
-    { src: "/images/mono-1.png", alt: "Modern architecture at sunrise" },
-    { src: "/images/mono-2.png", alt: "Modern architecture in daylight" },
-    { src: "/images/mono-3.jpg", alt: "Modern architecture at dusk" },
-    { src: "/images/mono-4.png", alt: "Modern architecture at night" },
+    { src: "/images/mono-1.png", alt: "Devasurendra signature gemstone craftsmanship" },
+    { src: "/images/mono-2.png", alt: "Devasurendra handcrafted gold jewellery" },
+    { src: "/images/mono-3.jpg", alt: "Devasurendra heirloom ring detail" },
+    { src: "/images/mono-4-wide.jpg", alt: "Royal blue sapphire and diamond gold ring" },
   ];
 
   const updateTransform = useCallback(() => {
@@ -50,14 +50,27 @@ export function GallerySection() {
   }, [updateTransform]);
 
   const isLastImage = images.length - 1;
-  
-  // Calculate fullscreen progress for the last image - more gradual
-  // Start expanding when last image is 80% stacked, finish at end of section
-  const fullscreenStartProgress = 0.6; // Start earlier for smoother transition
-  const fullscreenProgress = Math.max(0, Math.min(1, (scrollProgress - fullscreenStartProgress) / (1 - fullscreenStartProgress)));
-  
-  // Ease out cubic for smoother animation
-  const easedFullscreenProgress = 1 - Math.pow(1 - fullscreenProgress, 3);
+
+  // First 75% of scroll stacks cards 1..3 cleanly; final 25% expands the 4th card smoothly to fullscreen
+  const stackPhaseEnd = 0.75;
+  const fullscreenProgress = Math.max(
+    0,
+    Math.min(1, (scrollProgress - stackPhaseEnd) / (1 - stackPhaseEnd))
+  );
+  // Ease in-out cubic for a fluid luxury expansion
+  const easedFullscreenProgress =
+    fullscreenProgress < 0.5
+      ? 4 * fullscreenProgress * fullscreenProgress * fullscreenProgress
+      : 1 - Math.pow(-2 * fullscreenProgress + 2, 3) / 2;
+
+  const lastImageStackProgress = Math.max(
+    0,
+    Math.min(1, ((scrollProgress / stackPhaseEnd) * isLastImage) - (isLastImage - 1))
+  );
+  const lastTranslateY = (1 - lastImageStackProgress) * 100;
+  const lastCardScale = 0.8 + lastImageStackProgress * 0.2;
+  const lastBorderRadius = (1 - easedFullscreenProgress) * 16;
+  const ringZoom = 1 + easedFullscreenProgress * 0.05;
 
   return (
     <section 
@@ -68,39 +81,23 @@ export function GallerySection() {
     >
       {/* Sticky container */}
       <div className="sticky top-0 h-screen overflow-hidden flex items-center justify-center px-4">
-        <div className="relative w-full max-w-5xl h-[70vh] md:h-[80vh]">
-          {images.map((image, index) => {
-            const isLast = index === isLastImage;
-            
-            // Calculate stacking progress for each image
-            const imageProgress = (scrollProgress * images.length) - index;
-            const stackProgress = Math.max(0, Math.min(1, imageProgress));
+        <div className="relative w-full max-w-5xl h-[76vh]">
+          {images.slice(0, isLastImage).map((image, index) => {
+            // Stack cards 1 and 2 across the first two-thirds of the stacking phase
+            const stackStep = (scrollProgress / stackPhaseEnd) * isLastImage;
+            const stackProgress = index === 0 ? 1 : Math.max(0, Math.min(1, stackStep - (index - 1)));
             
             // Images start below and move up to stack (first image starts visible)
-            const translateY = index === 0 ? 0 : (1 - stackProgress) * 100; // 100% to 0%
-            let scale = index === 0 ? 1 : 0.8 + (stackProgress * 0.2); // 0.8 to 1
+            const translateY = index === 0 ? 0 : (1 - stackProgress) * 100;
+            const scale = index === 0 ? 1 : 0.8 + (stackProgress * 0.2);
             const opacity = index === 0 ? 1 : stackProgress;
-            
-            // Last image expands to fullscreen smoothly
-            if (isLast) {
-              // Blend between normal scale and expanded scale
-              const normalScale = 0.8 + (stackProgress * 0.2);
-              const expandedScale = 1 + (easedFullscreenProgress * 0.8); // 1 to 1.8
-              scale = normalScale + (Math.max(0, stackProgress - 0.8) * 5) * (expandedScale - normalScale);
-            }
-            
-            // Calculate z-index so later images appear on top
-            const zIndex = index;
-            
-            // Remove border radius on last image when expanding - gradual transition
-            const borderRadius = isLast && easedFullscreenProgress > 0.3 ? (1 - easedFullscreenProgress) * 16 : undefined;
             
             return (
               <div
                 key={index}
                 className="absolute inset-0 flex items-center justify-center"
                 style={{
-                  zIndex,
+                  zIndex: index,
                   transform: `translate3d(0, ${translateY}%, 0) scale(${scale}) translateZ(0)`,
                   WebkitTransform: `translate3d(0, ${translateY}%, 0) scale(${scale}) translateZ(0)`,
                   opacity,
@@ -110,12 +107,7 @@ export function GallerySection() {
                   WebkitFontSmoothing: 'antialiased',
                 }}
               >
-                <div 
-                  className="relative w-full h-full overflow-hidden rounded-xl md:rounded-2xl"
-                  style={{
-                    borderRadius: borderRadius !== undefined ? `${borderRadius}px` : undefined,
-                  }}
-                >
+                <div className="relative w-full h-full overflow-hidden rounded-xl md:rounded-2xl">
                   <Image
                     src={image.src || "/placeholder.svg"}
                     alt={image.alt}
@@ -127,6 +119,41 @@ export function GallerySection() {
               </div>
             );
           })}
+        </div>
+
+        {/* 4th Image - Stacks cleanly then expands its frame to full viewport without cropping the ring */}
+        <div
+          className="pointer-events-none absolute inset-0 flex items-center justify-center"
+          style={{
+            zIndex: isLastImage,
+            transform: `translate3d(0, ${lastTranslateY}%, 0) scale(${lastCardScale}) translateZ(0)`,
+            WebkitTransform: `translate3d(0, ${lastTranslateY}%, 0) scale(${lastCardScale}) translateZ(0)`,
+            opacity: lastImageStackProgress,
+            backfaceVisibility: 'hidden',
+            WebkitBackfaceVisibility: 'hidden',
+            willChange: 'transform, opacity',
+          }}
+        >
+          <div
+            className="relative overflow-hidden bg-black"
+            style={{
+              width: `calc(min(100vw - 2rem, 64rem) + (100vw - min(100vw - 2rem, 64rem)) * ${easedFullscreenProgress})`,
+              height: `calc(76vh + 24vh * ${easedFullscreenProgress})`,
+              borderRadius: `${lastBorderRadius}px`,
+            }}
+          >
+            <Image
+              src={images[isLastImage].src}
+              alt={images[isLastImage].alt}
+              fill
+              priority
+              className="object-cover object-center"
+              style={{
+                transform: `scale(${ringZoom})`,
+                willChange: 'transform',
+              }}
+            />
+          </div>
         </div>
       </div>
     </section>
