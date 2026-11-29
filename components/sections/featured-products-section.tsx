@@ -89,17 +89,35 @@ export function FeaturedProductsSection() {
     return combined;
   }, [products]);
 
-  const visible = useMemo(() => {
+  const isFiltered = category !== "All" || gem !== "All" || metal !== "All";
+
+  const { visible, totalMatching } = useMemo(() => {
+    if (!isFiltered) {
+      // Curated default showcase: big, shiny, newest Blue Sapphire & Moissanite + Lab Ruby statement rings
+      const featuredIds = ["633", "943", "634", "944", "635", "946", "636", "948"];
+      const byId = new Map(products.map((p) => [String(p.id), p]));
+      const curated = featuredIds
+        .map((id) => byId.get(id))
+        .filter((p): p is Product => Boolean(p));
+
+      const fallbackList = curated.length > 0 ? curated : products.slice(-8).reverse();
+      const sorted = [...fallbackList].sort((a, b) =>
+        sort === "Name, A to Z" ? a.name.localeCompare(b.name) : sort === "Name, Z to A" ? b.name.localeCompare(a.name) : 0
+      );
+      return { visible: sorted, totalMatching: products.length };
+    }
+
     const filtered = products.filter(
       (p) =>
         (category === "All" || p.category === category) &&
         (gem === "All" || p.gem === gem) &&
         (metal === "All" || p.metal === metal)
     );
-    return [...filtered].sort((a, b) =>
+    const sorted = [...filtered].sort((a, b) =>
       sort === "Name, A to Z" ? a.name.localeCompare(b.name) : sort === "Name, Z to A" ? b.name.localeCompare(a.name) : 0
     );
-  }, [products, category, gem, metal, sort]);
+    return { visible: sorted.slice(0, 12), totalMatching: sorted.length };
+  }, [products, category, gem, metal, sort, isFiltered]);
 
   const toggleWishlist = (id: string | number) => setWishlist((items) => items.includes(id) ? items.filter((item) => item !== id) : [...items, id]);
 
@@ -144,7 +162,13 @@ export function FeaturedProductsSection() {
             >
               <SlidersHorizontal size={14} /> {filtersOpen ? "Hide filters" : "Show filters"}
             </button>
-            <span className="px-2 text-xs text-muted-foreground">{visible.length} pieces</span>
+            <span className="px-2 text-xs text-muted-foreground">
+              {!isFiltered
+                ? `${visible.length} rare signature pieces • ${totalMatching} total`
+                : totalMatching > visible.length
+                ? `Showing ${visible.length} of ${totalMatching} pieces`
+                : `${totalMatching} pieces`}
+            </span>
           </div>
           <label className="flex items-center gap-2 text-xs text-muted-foreground">
             Sort by:
