@@ -1,8 +1,15 @@
 "use client"
 
-import Image from "next/image"
+import { useEffect, useState } from "react"
 
-const testimonials = [
+type TestimonialItem = {
+  name: string
+  profession: string
+  description: string
+  avatar: string
+}
+
+const fallbackTestimonials: TestimonialItem[] = [
   { name: "Anjali Perera", profession: "Verified customer", description: "The craftsmanship and attention to detail were exceptional. My engagement ring is even more beautiful than I imagined.", avatar: "/images/4312e1bb-e030-4528-b6df-8a6ea69fe384.png" },
   { name: "Rohan Fernando", profession: "Gemstone collector", description: "DGJ made choosing the perfect gemstone feel effortless. Their guidance, transparency, and service are unmatched.", avatar: "/images/b2401fa5-4eac-465f-b1f9-014aadc182ee.png" },
   { name: "Maya de Silva", profession: "Verified customer", description: "A trusted jeweller for our family across generations. Every piece feels timeless, personal, and beautifully made.", avatar: "/images/dd1b32a8-3722-4ea2-8808-10d53532809d.png" },
@@ -11,9 +18,31 @@ const testimonials = [
   { name: "Kavindu Perera", profession: "DGJ client", description: "A beautiful piece, honest advice, and service we can trust. DGJ is now our family jeweller.", avatar: "/images/7638f650-8586-4403-8c13-141921a04f9d.png" },
 ]
 
-const duplicatedTestimonials = [...testimonials, ...testimonials]
-
 export default function FUITestimonialWithSlide() {
+  const [testimonials, setTestimonials] = useState<TestimonialItem[]>(fallbackTestimonials)
+
+  useEffect(() => {
+    let active = true
+    async function loadReviews() {
+      try {
+        const res = await fetch("/api/reviews")
+        if (!res.ok) return
+        const data = await res.json()
+        if (active && Array.isArray(data.reviews) && data.reviews.length > 0) {
+          setTestimonials(data.reviews)
+        }
+      } catch {
+        // Keep fallback testimonials on network errors
+      }
+    }
+    loadReviews()
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const duplicatedTestimonials = [...testimonials, ...testimonials]
+
   return (
     <section id="about" className="overflow-hidden border-y border-foreground/15 bg-background text-foreground">
       <div className="w-full px-4 py-20 sm:px-6 sm:py-24 md:px-12 lg:px-20">
@@ -29,7 +58,7 @@ export default function FUITestimonialWithSlide() {
                 <article key={`${testimonial.name}-${index}`} className="flex w-[min(520px,calc(100vw-2rem))] shrink-0 flex-col rounded-2xl border border-foreground/15 bg-foreground/[0.03] shadow-sm transition-transform duration-500 hover:-translate-y-2 hover:bg-foreground/[0.06] sm:w-[min(600px,calc(100vw-3rem))]">
                   <p className="px-5 py-6 text-pretty text-lg font-light leading-relaxed tracking-tight sm:px-7 sm:py-8 sm:text-xl md:text-2xl">&ldquo;{testimonial.description}&rdquo;</p>
                   <div className="flex items-center gap-3 border-t border-foreground/10 px-5 py-4 sm:px-6">
-                    <Image src={testimonial.avatar} alt={`${testimonial.name} testimonial portrait`} width={48} height={48} className="size-11 rounded-full object-cover grayscale sm:size-12" />
+                    <img src={testimonial.avatar} alt={`${testimonial.name} testimonial portrait`} width={48} height={48} referrerPolicy="no-referrer" className="size-11 rounded-full object-cover sm:size-12" />
                     <div><h3 className="text-sm font-medium sm:text-base">{testimonial.name}</h3><p className="mt-1 text-xs text-foreground/45 sm:text-sm">{testimonial.profession}</p></div>
                   </div>
                 </article>
