@@ -11,16 +11,18 @@ export default function GalleryPage() {
 	const [open, setOpen] = React.useState(false);
 
 	const jewelryImages = [
-		{ src: '/images/4312e1bb-e030-4528-b6df-8a6ea69fe384.png', alt: 'Luxury Gemstone Ring' },
-		{ src: '/images/b2401fa5-4eac-465f-b1f9-014aadc182ee.png', alt: 'Diamond Necklace' },
-		{ src: '/images/dd1b32a8-3722-4ea2-8808-10d53532809d.png', alt: 'Emerald Bracelet' },
-		{ src: '/images/61af06cc-84d0-4031-a0ed-76fc43b1c1e1.png', alt: 'Ruby Pendant' },
-		{ src: '/images/249083d2-c49c-4c06-a125-376284d90c42.png', alt: 'Sapphire Earrings' },
-		{ src: '/images/7638f650-8586-4403-8c13-141921a04f9d.png', alt: 'Gold Jewelry Set' },
-		{ src: '/images/5b3bdb95-fac7-4d22-aa97-98b5d547b2db.png', alt: 'Pearl Collection' },
-		{ src: '/images/634f7bae-77a5-49d0-a0ab-5271a6194e66.png', alt: 'Vintage Ring' },
-		{ src: '/images/09ffa8fd-cdd1-453f-9aa2-d6c702a1f4b5.png', alt: 'Modern Bracelet' },
-		{ src: '/images/040e36b1-d16f-474b-a712-a9979e6ab479.png', alt: 'Classic Necklace' },
+		{ src: '/images/products/rings-blue-sapphire-and-moissanite-ring-4.jpg', alt: 'Blue Sapphire & Moissanite Ring' },
+		{ src: '/images/products/rings-ruby-and-zirconia-ring-1.jpg', alt: 'Ruby & Zirconia Ring' },
+		{ src: '/images/products/necklaces-14-kt-yellow-gold-blue-sapphire-diamond-pendant.jpg', alt: '14 Kt Yellow Gold Blue Sapphire & Diamond Pendant' },
+		{ src: '/images/products/earrings-blue-sapphire-and-white-sapphire-earrings.jpg', alt: 'Blue Sapphire & White Sapphire Earrings' },
+		{ src: '/images/products/bracelets-blue-sapphire-and-diamond-breclet.jpg', alt: 'Blue Sapphire & Diamond Bracelet' },
+		{ src: '/images/products/rings-blue-sapphire-and-moissanite-ring-6.jpg', alt: 'Blue Sapphire & Moissanite Halo Ring' },
+		{ src: '/images/products/rings-baguette-set-eternity-ring-ruby-and-white-topazz.png', alt: 'Baguette-Set Eternity Ring - Ruby & White Topaz' },
+		{ src: '/images/products/necklaces-teal-sapphire-and-whitsappire-pendant.jpg', alt: 'Teal Sapphire & White Sapphire Pendant' },
+		{ src: '/images/products/earrings-blue-sapphire-and-blue-topaz-earrings.jpg', alt: 'Blue Sapphire & Blue Topaz Earrings' },
+		{ src: '/images/products/bracelets-blue-sapphire-and-white-sapphire-bracelet.jpg', alt: 'Blue Sapphire & White Sapphire Bracelet' },
+		{ src: '/images/products/rings-blue-sapphire-and-zirconia-ring-4.jpg', alt: 'Blue Sapphire & Zirconia Ring' },
+		{ src: '/images/products/rings-ruby-and-zirconia-ring-13.png', alt: 'Ruby & Zirconia Floral Ring' },
 	];
 
 	return (

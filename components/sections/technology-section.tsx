@@ -86,8 +86,45 @@ const textCycles = [
 export function TechnologySection() {
   const sectionRef = useRef<HTMLElement>(null);
   const textSectionRef = useRef<HTMLDivElement>(null);
+  const leftVideoRef = useRef<HTMLVideoElement>(null);
+  const rightVideoRef = useRef<HTMLVideoElement>(null);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [textProgress, setTextProgress] = useState(0);
+
+  useEffect(() => {
+    const left = leftVideoRef.current;
+    const right = rightVideoRef.current;
+    if (!left || !right) return;
+
+    let started = false;
+    const syncAndPlay = () => {
+      if (started) return;
+      if (left.readyState >= 2 && right.readyState >= 2) {
+        started = true;
+        left.currentTime = 0;
+        right.currentTime = 0;
+        void left.play().catch(() => {});
+        void right.play().catch(() => {});
+      }
+    };
+
+    const keepSynced = () => {
+      if (Math.abs(right.currentTime - left.currentTime) > 0.05) {
+        right.currentTime = left.currentTime;
+      }
+    };
+
+    left.addEventListener("canplay", syncAndPlay);
+    right.addEventListener("canplay", syncAndPlay);
+    left.addEventListener("timeupdate", keepSynced);
+    syncAndPlay();
+
+    return () => {
+      left.removeEventListener("canplay", syncAndPlay);
+      right.removeEventListener("canplay", syncAndPlay);
+      left.removeEventListener("timeupdate", keepSynced);
+    };
+  }, []);
   
   const descriptionText = "Passive architecture reimagining modern living. Triple glazing, reinforced insulation and natural ventilation combine with solar panels to create an energy-autonomous home. Bio-sourced materials like solid wood and hemp wool ensure healthy indoor air and minimal ecological footprint.";
 
@@ -165,15 +202,16 @@ export function TechnologySection() {
                 opacity: sideOpacity,
               }}
             >
-              {sideImages.filter(img => img.position === "left").map((img, idx) => (
-                <Image
-                  key={idx}
-                  src={img.src || "/placeholder.svg"}
-                  alt={img.alt}
-                  fill
-                  className="object-cover"
-                />
-              ))}
+              <video
+                ref={leftVideoRef}
+                src="/images/hero-mono.mp4"
+                aria-label="Devasurendra golden jewellery showcase"
+                loop
+                muted
+                playsInline
+                preload="auto"
+                className="h-full w-full object-cover"
+              />
             </div>
 
             {/* Main Center Image */}
@@ -185,52 +223,11 @@ export function TechnologySection() {
                 flex: "0 0 auto",
               }}
             >
-              {/* Layered Images - Progressive Fade In */}
-              {/* Image 1 - Base layer - Sunrise/Sunset with sun rays */}
               <Image
-                src="/images/mono-1.png"
-                alt="Modern architecture at sunrise"
+                src="/images/hero-side-0.png"
+                alt="Blue Sapphire and Diamond ring"
                 fill
                 className="object-cover"
-                style={{
-                  opacity: scrollProgress < 0.25 ? 1 : 1,
-                }}
-              />
-              
-              {/* Image 2 - Daytime scene - Fades in during first text cycle */}
-              <Image
-                src="/images/mono-2.png"
-                alt="Modern architecture in daylight"
-                fill
-                className="absolute inset-0 object-cover"
-                style={{
-                  opacity: Math.max(0, Math.min(1, (scrollProgress - 0.1) / 0.2)),
-                  transition: 'opacity 0.3s ease',
-                }}
-              />
-              
-              {/* Image 3 - Dusk/Evening - Fades in during second text cycle */}
-              <Image
-                src="/images/mono-3.jpg"
-                alt="Modern architecture at dusk"
-                fill
-                className="absolute inset-0 object-cover"
-                style={{
-                  opacity: Math.max(0, Math.min(1, (scrollProgress - 0.4) / 0.2)),
-                  transition: 'opacity 0.3s ease',
-                }}
-              />
-              
-              {/* Image 4 - Night with stars - Fades in during third text cycle */}
-              <Image
-                src="/images/mono-4.png"
-                alt="Modern architecture at night"
-                fill
-                className="absolute inset-0 object-cover"
-                style={{
-                  opacity: Math.max(0, Math.min(1, (scrollProgress - 0.7) / 0.2)),
-                  transition: 'opacity 0.3s ease',
-                }}
               />
               
               <div className="absolute inset-0 bg-foreground/40" />
@@ -251,6 +248,9 @@ export function TechnologySection() {
                     <h2 
                       key={cycleIndex}
                       className="absolute max-w-3xl font-medium leading-tight tracking-tight text-white md:text-5xl lg:text-7xl text-5xl"
+                      style={{
+                        textShadow: "0 1px 6px rgba(0, 0, 0, 0.35)",
+                      }}
                     >
                       {words.map((word, wordIndex) => {
                         let wordOpacity = 0;
@@ -306,15 +306,16 @@ export function TechnologySection() {
                 opacity: sideOpacity,
               }}
             >
-              {sideImages.filter(img => img.position === "right").map((img, idx) => (
-                <Image
-                  key={idx}
-                  src={img.src || "/placeholder.svg"}
-                  alt={img.alt}
-                  fill
-                  className="object-cover"
-                />
-              ))}
+              <video
+                ref={rightVideoRef}
+                src="/images/hero-mono.mp4"
+                aria-label="Devasurendra golden jewellery showcase"
+                loop
+                muted
+                playsInline
+                preload="auto"
+                className="h-full w-full object-cover"
+              />
             </div>
 
           </div>
