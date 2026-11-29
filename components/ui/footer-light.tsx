@@ -92,12 +92,12 @@ export function FooterLight() {
 					</p>
 				</AnimatedContainer>
 
-				<div className="mt-10 grid grid-cols-2 gap-8 md:grid-cols-3 xl:col-span-2 xl:mt-0">
+				<div className="mt-10 grid grid-cols-3 gap-4 sm:gap-8 xl:col-span-2 xl:mt-0">
 					{footerLinks.map((section, index) => (
 						<AnimatedContainer key={section.label} delay={0.1 + index * 0.1}>
-							<div className="mb-10 md:mb-0">
+							<div className="mb-4 md:mb-0">
 								<h3 className="text-xs font-medium text-neutral-200">{section.label}</h3>
-								<ul className="mt-4 space-y-2 text-sm text-neutral-400">
+								<ul className="mt-4 space-y-2 text-xs sm:text-sm text-neutral-400">
 									{section.links.map((link) => (
 										<li key={link.title}>
 											<a
