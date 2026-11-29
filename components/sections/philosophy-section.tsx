@@ -96,7 +96,18 @@ export function PhilosophySection() {
                   let rotateX = 0;
                   let opacity = 0;
                   
-                  if (titleOpacity >= startProgress && titleOpacity < endProgress) {
+                  if (index === 0 && titleOpacity < endProgress) {
+                    // First title starts visible immediately on entry, then rotates out near endProgress
+                    const fadeStart = endProgress * 0.7;
+                    if (titleOpacity <= fadeStart) {
+                      rotateX = 0;
+                      opacity = 1;
+                    } else {
+                      const outProgress = (titleOpacity - fadeStart) / (endProgress - fadeStart);
+                      rotateX = -outProgress * 90;
+                      opacity = 1 - outProgress;
+                    }
+                  } else if (titleOpacity >= startProgress && titleOpacity < endProgress) {
                     // Active text - rotating in
                     const localProgress = (titleOpacity - startProgress) / segmentSize;
                     rotateX = (1 - localProgress) * 90;
