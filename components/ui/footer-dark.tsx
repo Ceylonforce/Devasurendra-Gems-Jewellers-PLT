@@ -58,11 +58,11 @@ const footerLinks: FooterSection[] = [
 	{
 		label: 'Social Links',
 		links: [
-			{ title: 'WhatsApp: 076 768 6389', href: 'https://wa.me/94767686389', icon: WhatsAppIcon },
+			{ title: 'WhatsApp', href: 'https://wa.me/94767686389', icon: WhatsAppIcon },
 			{ title: 'Facebook', href: '#', icon: FacebookIcon },
 			{ title: 'Instagram', href: '#', icon: InstagramIcon },
-			{ title: 'Youtube', href: '#', icon: YoutubeIcon },
-			{ title: 'LinkedIn', href: '#', icon: LinkedinIcon },
+			{ title: 'TikTok', href: 'https://www.tiktok.com/@devasurendra.jewe?_r=1&_t=ZS-9BohcHRWxlt', icon: YoutubeIcon },
+			
 		],
 	},
 ];
