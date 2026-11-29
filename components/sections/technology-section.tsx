@@ -64,6 +64,52 @@ function ScrollRevealText({ text }: { text: string }) {
   );
 }
 
+function EditorialWordPanel({
+  label,
+  sublabel,
+  side,
+}: {
+  label: string;
+  sublabel: string;
+  side: "left" | "right";
+}) {
+  return (
+    <div
+      className="relative flex h-full w-full flex-col items-center justify-between overflow-hidden border border-white/15 bg-black px-2 py-8 text-white transition-colors duration-500 dark:border-black/15 dark:bg-white dark:text-black sm:py-12"
+      role="img"
+      aria-label={`${label} — ${sublabel}`}
+    >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(201,189,151,0.12),transparent_72%)] dark:bg-[radial-gradient(circle_at_center,rgba(176,124,33,0.1),transparent_72%)]"
+      />
+
+      <div aria-hidden="true" className="relative z-10 flex flex-col items-center gap-3">
+        <span className="size-1.5 rotate-45 bg-[#c9a962] dark:bg-[#9a7428]" />
+        <span className="h-10 w-px bg-gradient-to-b from-white/40 to-transparent dark:from-black/35 sm:h-14" />
+      </div>
+
+      <div
+        className={`relative z-10 flex items-center justify-center gap-2 sm:gap-3 ${
+          side === "left" ? "[writing-mode:vertical-rl] rotate-180" : "[writing-mode:vertical-rl]"
+        }`}
+      >
+        <span className="font-anton whitespace-nowrap text-[clamp(1.75rem,min(7.8vh,8.5vw),6rem)] uppercase leading-none tracking-[0.14em] select-none">
+          {label}
+        </span>
+        <span className="hidden whitespace-nowrap text-[10px] font-medium uppercase tracking-[0.38em] text-white/50 dark:text-black/50 sm:inline-block">
+          {sublabel}
+        </span>
+      </div>
+
+      <div aria-hidden="true" className="relative z-10 flex flex-col items-center gap-3">
+        <span className="h-10 w-px bg-gradient-to-t from-white/40 to-transparent dark:from-black/35 sm:h-14" />
+        <span className="size-1.5 rotate-45 bg-[#c9a962] dark:bg-[#9a7428]" />
+      </div>
+    </div>
+  );
+}
+
 const textCycles = [
   "Design & Sustainability.",
   "Passive Energy.",
@@ -73,45 +119,8 @@ const textCycles = [
 export function TechnologySection() {
   const sectionRef = useRef<HTMLElement>(null);
   const textSectionRef = useRef<HTMLDivElement>(null);
-  const leftVideoRef = useRef<HTMLVideoElement>(null);
-  const rightVideoRef = useRef<HTMLVideoElement>(null);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [textProgress, setTextProgress] = useState(0);
-
-  useEffect(() => {
-    const left = leftVideoRef.current;
-    const right = rightVideoRef.current;
-    if (!left || !right) return;
-
-    let started = false;
-    const syncAndPlay = () => {
-      if (started) return;
-      if (left.readyState >= 2 && right.readyState >= 2) {
-        started = true;
-        left.currentTime = 0;
-        right.currentTime = 0;
-        void left.play().catch(() => {});
-        void right.play().catch(() => {});
-      }
-    };
-
-    const keepSynced = () => {
-      if (Math.abs(right.currentTime - left.currentTime) > 0.05) {
-        right.currentTime = left.currentTime;
-      }
-    };
-
-    left.addEventListener("canplay", syncAndPlay);
-    right.addEventListener("canplay", syncAndPlay);
-    left.addEventListener("timeupdate", keepSynced);
-    syncAndPlay();
-
-    return () => {
-      left.removeEventListener("canplay", syncAndPlay);
-      right.removeEventListener("canplay", syncAndPlay);
-      left.removeEventListener("timeupdate", keepSynced);
-    };
-  }, []);
   
   const descriptionText = "Passive architecture reimagining modern living. Triple glazing, reinforced insulation and natural ventilation combine with solar panels to create an energy-autonomous home. Bio-sourced materials like solid wood and hemp wool ensure healthy indoor air and minimal ecological footprint.";
 
@@ -189,16 +198,7 @@ export function TechnologySection() {
                 opacity: sideOpacity,
               }}
             >
-              <video
-                ref={leftVideoRef}
-                src="/images/hero-mono.mp4"
-                aria-label="Devasurendra golden jewellery showcase"
-                loop
-                muted
-                playsInline
-                preload="auto"
-                className="absolute inset-0 h-full w-full object-cover"
-              />
+              <EditorialWordPanel label="Hand-Made" sublabel="Artisan Crafted" side="left" />
             </div>
 
             {/* Main Center Image */}
@@ -293,16 +293,7 @@ export function TechnologySection() {
                 opacity: sideOpacity,
               }}
             >
-              <video
-                ref={rightVideoRef}
-                src="/images/hero-mono.mp4"
-                aria-label="Devasurendra golden jewellery showcase"
-                loop
-                muted
-                playsInline
-                preload="auto"
-                className="absolute inset-0 h-full w-full object-cover"
-              />
+              <EditorialWordPanel label="Jewellery" sublabel="Since 1971" side="right" />
             </div>
 
           </div>
