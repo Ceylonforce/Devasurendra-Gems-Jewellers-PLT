@@ -93,8 +93,8 @@ export function FeaturedProductsSection() {
 
   const { visible, totalMatching } = useMemo(() => {
     if (!isFiltered) {
-      // Curated default showcase: big, shiny, newest Blue Sapphire & Moissanite + Lab Ruby statement rings
-      const featuredIds = ["633", "943", "634", "944", "635", "946", "636", "948"];
+      // Curated default showcase: big, shiny, newest Blue Sapphire & Moissanite + natural Ruby rings
+      const featuredIds = ["637", "1046", "639", "623", "645", "1051", "672", "1050"];
       const byId = new Map(products.map((p) => [String(p.id), p]));
       const curated = featuredIds
         .map((id) => byId.get(id))

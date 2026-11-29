@@ -67,8 +67,8 @@ export function EditorialSection() {
       {/* Full-width jewellery artwork with the original parallax motion */}
       <div ref={videoRef} className="relative aspect-[16/9] w-full overflow-hidden md:aspect-[21/9]">
         <img
-          src="/images/interior-view.png"
-          alt="Fine gemstone jewellery arranged in a modern DGJ interior"
+          src="/images/showroom-interior.jpg"
+          alt="Devasurendra Gems and Jewellers showroom interior"
           className="absolute inset-0 h-full w-full object-cover"
           style={{
             transform: `scale(1.15) translate3d(0, ${parallaxY}px, 0) translateZ(0)`,

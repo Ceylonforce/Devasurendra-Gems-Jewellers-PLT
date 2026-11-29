@@ -16,6 +16,24 @@ interface FooterLink {
 	icon?: React.ComponentType<{ className?: string }>;
 }
 
+function WhatsAppIcon({ className }: { className?: string }) {
+	return (
+		<svg
+			viewBox="0 0 24 24"
+			fill="none"
+			stroke="currentColor"
+			strokeWidth="2"
+			strokeLinecap="round"
+			strokeLinejoin="round"
+			className={className}
+			aria-hidden="true"
+		>
+			<path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21" />
+			<path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1" />
+		</svg>
+	);
+}
+
 interface FooterSection {
 	label: string;
 	links: FooterLink[];
@@ -23,40 +41,28 @@ interface FooterSection {
 
 const footerLinks: FooterSection[] = [
 	{
-		label: 'Product',
+		label: 'Collections',
 		links: [
-			{ title: 'Features', href: '#features' },
-			{ title: 'Pricing', href: '#pricing' },
-			{ title: 'Testimonials', href: '#testimonials' },
-			{ title: 'Integration', href: '/' },
+			{ title: 'All Jewellery', href: '/products' },
+			{ title: 'Gallery', href: '/gallery' },
+			{ title: 'Featured Pieces', href: '/#products' },
 		],
 	},
 	{
-		label: 'Company',
+		label: 'Devasurendra',
 		links: [
-			{ title: 'FAQs', href: '/faqs' },
-			{ title: 'About Us', href: '/about' },
-			{ title: 'Privacy Policy', href: '/privacy' },
-			{ title: 'Terms of Services', href: '/terms' },
-		],
-	},
-	{
-		label: 'Resources',
-		links: [
-			{ title: 'Blog', href: '/blog' },
-			{ title: 'Changelog', href: '/changelog' },
-			{ title: 'Brand', href: '/brand' },
-			{ title: 'Admin Portal', href: '/admin' },
+			{ title: 'Our Story', href: '/our-story' },
+			{ title: 'About Us', href: '/#about' },
 		],
 	},
 	{
 		label: 'Social Links',
 		links: [
-			{ title: 'WhatsApp: 076 768 6389', href: 'https://wa.me/94767686389' },
+			{ title: 'WhatsApp', href: 'https://wa.me/94767686389', icon: WhatsAppIcon },
 			{ title: 'Facebook', href: '#', icon: FacebookIcon },
 			{ title: 'Instagram', href: '#', icon: InstagramIcon },
-			{ title: 'Youtube', href: '#', icon: YoutubeIcon },
-			{ title: 'LinkedIn', href: '#', icon: LinkedinIcon },
+			{ title: 'TikTok', href: 'https://www.tiktok.com/@devasurendra.jewe?_r=1&_t=ZS-9BohcHRWxlt', icon: YoutubeIcon },
+			
 		],
 	},
 ];
@@ -86,7 +92,7 @@ export function FooterDark() {
 					</p>
 				</AnimatedContainer>
 
-				<div className="mt-10 grid grid-cols-2 gap-8 md:grid-cols-4 xl:col-span-2 xl:mt-0">
+				<div className="mt-10 grid grid-cols-2 gap-8 md:grid-cols-3 xl:col-span-2 xl:mt-0">
 					{footerLinks.map((section, index) => (
 						<AnimatedContainer key={section.label} delay={0.1 + index * 0.1}>
 							<div className="mb-10 md:mb-0">

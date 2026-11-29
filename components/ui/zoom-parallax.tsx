@@ -43,20 +43,22 @@ export function ZoomParallax({ images }: ZoomParallaxProps) {
             key={`${src}-${index}`}
             style={{ scale: scales[index % scales.length] }}
             className={`absolute inset-0 flex h-full w-full items-center justify-center ${
-              index === 1 ? "[&>div]:!-top-[28vh] [&>div]:!left-[18vw] sm:[&>div]:!left-[5vw] sm:[&>div]:!w-[35vw]" : ""
+              index === 0 ? "z-10 [&>div]:!h-[32vh] [&>div]:!w-[70vw] sm:[&>div]:!h-[30vh] sm:[&>div]:!w-[32vw] md:[&>div]:!w-[28vw]" : ""
             } ${
-              index === 2 ? "[&>div]:!-top-[8vh] [&>div]:!-left-[30vw] sm:[&>div]:!h-[45vh] sm:[&>div]:!w-[20vw]" : ""
+              index === 1 ? "[&>div]:!-top-[30vh] [&>div]:!left-[16vw] sm:[&>div]:!left-[5vw] sm:[&>div]:!w-[35vw]" : ""
             } ${
-              index === 3 ? "[&>div]:!left-[34vw] sm:[&>div]:!left-[27.5vw] sm:[&>div]:!w-[25vw]" : ""
+              index === 2 ? "[&>div]:!-top-[10vh] [&>div]:!-left-[38vw] sm:[&>div]:!-left-[30vw] sm:[&>div]:!h-[45vh] sm:[&>div]:!w-[20vw]" : ""
             } ${
-              index === 4 ? "[&>div]:!top-[28vh] [&>div]:!left-[14vw] sm:[&>div]:!left-[5vw] sm:[&>div]:!w-[20vw]" : ""
+              index === 3 ? "[&>div]:!left-[40vw] sm:[&>div]:!left-[27.5vw] sm:[&>div]:!w-[25vw]" : ""
             } ${
-              index === 5 ? "[&>div]:!top-[28vh] [&>div]:!-left-[30vw] sm:[&>div]:!-left-[22.5vw] sm:[&>div]:!w-[30vw]" : ""
+              index === 4 ? "[&>div]:!top-[30vh] [&>div]:!left-[14vw] sm:[&>div]:!left-[5vw] sm:[&>div]:!w-[20vw]" : ""
             } ${
-              index === 6 ? "[&>div]:!top-[22vh] [&>div]:!left-[31vw] sm:[&>div]:!left-[25vw] sm:[&>div]:!w-[15vw]" : ""
+              index === 5 ? "[&>div]:!top-[30vh] [&>div]:!-left-[32vw] sm:[&>div]:!-left-[22.5vw] sm:[&>div]:!w-[30vw]" : ""
+            } ${
+              index === 6 ? "[&>div]:!top-[24vh] [&>div]:!left-[36vw] sm:[&>div]:!left-[25vw] sm:[&>div]:!w-[15vw]" : ""
             }`}
           >
-            <div className="relative h-[34vh] w-[52vw] overflow-hidden rounded-sm border border-foreground/10 bg-muted shadow-2xl sm:h-[30vh] sm:w-[32vw] md:h-[30vh] md:w-[28vw]">
+            <div className="relative h-[28vh] w-[42vw] overflow-hidden rounded-sm border border-foreground/10 bg-muted shadow-2xl sm:h-[30vh] sm:w-[32vw] md:h-[30vh] md:w-[28vw]">
               <img src={src} alt={alt} loading={index === 0 ? "eager" : "lazy"} className="h-full w-full object-cover transition-transform duration-700 hover:scale-105" />
             </div>
           </motion.div>
