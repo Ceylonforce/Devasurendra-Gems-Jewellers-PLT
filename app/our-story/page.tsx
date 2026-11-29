@@ -7,7 +7,17 @@ const detailClass = 'text-[clamp(.9rem,1.35vw,1.08rem)] leading-relaxed opacity-
 export default function OurStoryPage() {
   return (
     <div className="bg-[#101010] text-white">
-      <Link href="/#hero" className="fixed left-6 top-6 z-50 rounded-full border border-white/20 bg-black/30 px-4 py-2 text-xs uppercase tracking-[.18em] backdrop-blur-md transition hover:bg-white hover:text-black">DGJ / Home</Link>
+      <Link
+        href="/#hero"
+        aria-label="DGJ Home"
+        className="fixed left-6 top-6 z-50 flex items-center rounded-full border border-border bg-background px-3.5 py-2 shadow-sm transition hover:scale-105"
+      >
+        <img
+          src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-N1Vl4bB8ckUFcUyFW9t68vL4fvcL40.png"
+          alt="DGJ crown emblem"
+          className="h-7 w-auto object-contain"
+        />
+      </Link>
       <Link
         href="/#hero"
         aria-label="Close Our Story and return home"

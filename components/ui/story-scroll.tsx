@@ -19,7 +19,7 @@ export function FlowSection({ children, className, style, ariaLabel }: {
 }) {
   return (
     <section data-flow-section aria-label={ariaLabel} className={cx('relative min-h-screen w-full overflow-hidden', className)}>
-      <div data-flow-inner className="flow-art-container relative flex min-h-screen w-full flex-col justify-between gap-6 px-[6vw] pb-[5vw] pt-[clamp(2rem,8vw,5vw)] will-change-transform" style={{ transformOrigin: 'bottom left', ...style }}>
+      <div data-flow-inner className="flow-art-container relative flex min-h-screen w-full flex-col justify-between gap-6 px-[6vw] pb-[5vw] pt-24 md:pt-28 will-change-transform" style={{ transformOrigin: 'bottom left', ...style }}>
         {children}
       </div>
     </section>
