@@ -22,7 +22,7 @@ const accessories = [
     name: "Premium Model",
     description: "250m² expansive design with maximum comfort",
     price: "$525,000",
-    image: "/images/hero-side-4.jpg",
+    image: "/images/hero-side-4.png",
   },
 ];
 

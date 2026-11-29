@@ -11,7 +11,7 @@ export function GallerySection() {
   const images = [
     { src: "/images/mono-1.png", alt: "Modern architecture at sunrise" },
     { src: "/images/mono-2.png", alt: "Modern architecture in daylight" },
-    { src: "/images/mono-3.png", alt: "Modern architecture at dusk" },
+    { src: "/images/mono-3.jpg", alt: "Modern architecture at dusk" },
     { src: "/images/mono-4.png", alt: "Modern architecture at night" },
   ];
 

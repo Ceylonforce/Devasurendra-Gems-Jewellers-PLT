@@ -18,7 +18,7 @@ const items: OrbitItem[] = [
   { kind: 'pill', ring: 'outer', angle: 67.6, icon: <Sparkles size={13} strokeWidth={2} />, label: 'Hand-finished' },
   { kind: 'avatar', ring: 'outer', angle: 50.9, src: '/images/mono-2.png', alt: 'Gold jewellery detail', color: '#ead7bb' },
   { kind: 'pill', ring: 'outer', angle: 35.2, icon: <HeartHandshake size={13} strokeWidth={2} />, label: 'Trusted since 1971' },
-  { kind: 'avatar', ring: 'inner', angle: 137.2, src: '/images/mono-3.png', alt: 'Jewellery craftsmanship', color: '#d8c3a5' },
+  { kind: 'avatar', ring: 'inner', angle: 137.2, src: '/images/mono-3.jpg', alt: 'Jewellery craftsmanship', color: '#d8c3a5' },
   { kind: 'pill', ring: 'inner', angle: 116.6, icon: <Sparkles size={13} strokeWidth={2} />, label: 'Made with care' },
   { kind: 'avatar', ring: 'inner', angle: 90, src: '/images/mono-4.png', alt: 'Diamond jewellery', color: '#d9dce2', size: 48 },
   { kind: 'card', ring: 'inner', angle: 63.3, emoji: '💍' },

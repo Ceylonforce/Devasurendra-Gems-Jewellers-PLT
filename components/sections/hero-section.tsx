@@ -38,7 +38,7 @@ const sideImages = [
     span: 1,
   },
   {
-    src: "/images/hero-side-4.jpg",
+    src: "/images/hero-side-4.png",
     alt: "Ruby earrings and gold rings",
     position: "right",
     span: 1,
@@ -89,7 +89,7 @@ export function HeroSection() {
   // Vertical offset for side columns to move them up on mobile
   const sideTranslateY = -(imageProgress * 15); // Move up by 15% when fully expanded
 
-  // Smoothly crossfade from video to hero-side-0.jpg once the center container narrows more
+  // Smoothly crossfade from video to hero-side-0.png once the center container narrows more
   const rawCropFade = Math.max(0, Math.min(1, (imageProgress - 0.8) / 0.18));
   const croppedImageOpacity = rawCropFade * rawCropFade * (3 - 2 * rawCropFade);
   const isVideoHidden = croppedImageOpacity >= 0.999;
@@ -171,7 +171,7 @@ export function HeroSection() {
                 }}
               />
               <Image
-                src="/images/hero-side-0.jpg"
+                src="/images/hero-side-0.png"
                 alt="Modern DGJ jewellery collection with gemstone details"
                 fill
                 priority
@@ -179,7 +179,7 @@ export function HeroSection() {
                 style={{ opacity: croppedImageOpacity }}
               />
               <div
-                className="pointer-events-none absolute inset-0 z-20 flex items-start justify-center pt-[25%] md:pt-[10%]"
+                className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center px-4"
                 style={{ opacity: textOpacity }}
               >
                 <div className="flex w-[min(94vw,1200px)] flex-col items-center text-center">
@@ -206,7 +206,7 @@ export function HeroSection() {
                     ))}
                   </h1>
                   <p
-                    className="mt-6 animate-[slideUp_0.8s_ease-out_0.45s_forwards] text-[clamp(0.7rem,1.2vw,1rem)] font-medium uppercase tracking-[0.45em] opacity-0"
+                    className="mt-6 animate-[slideUp_0.8s_ease-out_0.45s_forwards] pl-[0.45em] text-[clamp(0.7rem,1.2vw,1rem)] font-medium uppercase tracking-[0.45em] opacity-0"
                     style={goldTextGradient}
                   >
                     {words[1]}
@@ -246,18 +246,6 @@ export function HeroSection() {
 
           </div>
         </div>
-      </div>
-
-      {/* Tagline Section - Fixed at bottom */}
-      <div 
-        className="pointer-events-none fixed bottom-0 left-0 right-0 z-20 px-4 pb-10 sm:px-6 sm:pb-12 md:px-12 md:pb-16 lg:px-20 lg:pb-20"
-        style={{ opacity: textOpacity }}
-      >
-        <p className="dgj-hero-tagline mx-auto max-w-5xl">
-          Rare stones, timeless craft
-          <br />
-          made for generations.
-        </p>
       </div>
 
       {/* Scroll space to enable animation */}

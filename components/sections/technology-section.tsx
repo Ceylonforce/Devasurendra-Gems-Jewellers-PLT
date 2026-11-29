@@ -211,7 +211,7 @@ export function TechnologySection() {
               
               {/* Image 3 - Dusk/Evening - Fades in during second text cycle */}
               <Image
-                src="/images/mono-3.png"
+                src="/images/mono-3.jpg"
                 alt="Modern architecture at dusk"
                 fill
                 className="absolute inset-0 object-cover"
