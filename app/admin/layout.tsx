@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
-import { Gem, LayoutDashboard, LogOut, ExternalLink, Package } from "lucide-react";
+import { Gem, LayoutDashboard, LogOut, ExternalLink, Sparkles } from "lucide-react";
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
@@ -90,6 +90,17 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             Dashboard
           </Link>
           <Link
+            href="/admin/home-collection"
+            className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${
+              pathname === "/admin/home-collection"
+                ? "bg-white/10 text-white"
+                : "text-white/60 hover:text-white hover:bg-white/5"
+            }`}
+          >
+            <Sparkles size={18} />
+            Home Collection
+          </Link>
+          <Link
             href="/"
             target="_blank"
             className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-white/60 hover:text-white hover:bg-white/5 transition-colors"
@@ -127,7 +138,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <span className="font-anton text-sm uppercase">DGJ Admin</span>
         </div>
         <div className="flex items-center gap-2">
-          <Link href="/" target="_blank" className="p-2 text-white/60 hover:text-white">
+          <Link href="/admin" className={`p-2 ${pathname === "/admin" ? "text-white" : "text-white/60 hover:text-white"}`} title="Dashboard">
+            <LayoutDashboard size={16} />
+          </Link>
+          <Link href="/admin/home-collection" className={`p-2 ${pathname === "/admin/home-collection" ? "text-white" : "text-white/60 hover:text-white"}`} title="Home Collection">
+            <Sparkles size={16} />
+          </Link>
+          <Link href="/" target="_blank" className="p-2 text-white/60 hover:text-white" title="View Store">
             <ExternalLink size={16} />
           </Link>
           <button onClick={handleLogout} className="p-2 text-white/60 hover:text-red-400">

@@ -26,8 +26,11 @@ const baseCategories = ["All", "Rings", "Necklaces", "Earrings", "Bracelets", "L
 const baseGems = ["All", "Sapphire", "Ruby", "Emerald", "Diamond", "Moonstone", "Topaz"];
 const baseMetals = ["All", "18k Gold", "22k Gold", "Rose Gold", "White Gold", "Platinum", "Silver"];
 
+const DEFAULT_FEATURED_IDS = ["637", "1046", "639", "623", "645", "1051", "672", "1050"];
+
 export function FeaturedProductsSection() {
   const [products, setProducts] = useState<Product[]>(initialProducts);
+  const [featuredIds, setFeaturedIds] = useState<string[]>(DEFAULT_FEATURED_IDS);
   const [category, setCategory] = useState("All");
   const [gem, setGem] = useState("All");
   const [metal, setMetal] = useState("All");
@@ -40,22 +43,33 @@ export function FeaturedProductsSection() {
 
   const { addToCart } = useCart();
 
-  // Fetch dynamic products from the API
+  // Fetch dynamic products & home collection IDs from the API
   useEffect(() => {
-    async function loadProducts() {
+    async function loadData() {
       try {
-        const res = await fetch("/api/products");
-        if (res.ok) {
-          const data = await res.json();
+        const [productsRes, homeRes] = await Promise.all([
+          fetch("/api/products"),
+          fetch("/api/home-collection"),
+        ]);
+
+        if (productsRes.ok) {
+          const data = await productsRes.json();
           if (Array.isArray(data) && data.length > 0) {
             setProducts(data);
+          }
+        }
+
+        if (homeRes.ok) {
+          const homeData = await homeRes.json();
+          if (Array.isArray(homeData?.productIds) && homeData.productIds.length > 0) {
+            setFeaturedIds(homeData.productIds.map(String));
           }
         }
       } catch (err) {
         console.error("Failed to load products from API, using initial catalog:", err);
       }
     }
-    loadProducts();
+    loadData();
   }, []);
 
   useEffect(() => {
@@ -93,8 +107,7 @@ export function FeaturedProductsSection() {
 
   const { visible, totalMatching } = useMemo(() => {
     if (!isFiltered) {
-      // Curated default showcase: big, shiny, newest Blue Sapphire & Moissanite + natural Ruby rings
-      const featuredIds = ["637", "1046", "639", "623", "645", "1051", "672", "1050"];
+      // Curated showcase managed from /admin (falls back to default signature pieces)
       const byId = new Map(products.map((p) => [String(p.id), p]));
       const curated = featuredIds
         .map((id) => byId.get(id))
@@ -117,7 +130,7 @@ export function FeaturedProductsSection() {
       sort === "Name, A to Z" ? a.name.localeCompare(b.name) : sort === "Name, Z to A" ? b.name.localeCompare(a.name) : 0
     );
     return { visible: sorted.slice(0, 12), totalMatching: sorted.length };
-  }, [products, category, gem, metal, sort, isFiltered]);
+  }, [products, featuredIds, category, gem, metal, sort, isFiltered]);
 
   const toggleWishlist = (id: string | number) => setWishlist((items) => items.includes(id) ? items.filter((item) => item !== id) : [...items, id]);
 

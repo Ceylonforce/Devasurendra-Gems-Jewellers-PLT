@@ -5,7 +5,7 @@ import Image from "next/image";
 import {
   Plus, Search, Pencil, Trash2, X, Upload, ImagePlus,
   Package, Gem, DollarSign, Tag, ChevronDown, AlertTriangle,
-  Check, Loader2,
+  Check, Loader2, ChevronLeft, ChevronRight,
 } from "lucide-react";
 
 /* ─────────────── Types ─────────────── */
@@ -25,6 +25,7 @@ const emptyForm: FormData = { name: "", category: "Rings", gem: "Sapphire", meta
 const categories = ["Rings", "Necklaces", "Earrings", "Bracelets", "Loose Gemstones", "Bridal Sets"];
 const gems = ["Sapphire", "Ruby", "Emerald", "Diamond", "Moonstone", "Topaz", "Amethyst", "Garnet", "Alexandrite"];
 const metals = ["18k Gold", "22k Gold", "24k Gold", "Rose Gold", "White Gold", "Platinum", "Silver", "Natural"];
+const PAGE_SIZE = 15;
 
 /* ─────────────── Component ─────────────── */
 export default function AdminDashboard() {
@@ -44,6 +45,9 @@ export default function AdminDashboard() {
   // Delete state
   const [deleteTarget, setDeleteTarget] = useState<Product | null>(null);
   const [deleting, setDeleting] = useState(false);
+
+  // Table pagination
+  const [page, setPage] = useState(1);
 
   // Toast
   const [toast, setToast] = useState<{ message: string; type: "success" | "error" } | null>(null);
@@ -78,6 +82,16 @@ export default function AdminDashboard() {
       return matchSearch && matchCat;
     });
   }, [products, search, filterCat]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [search, filterCat]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const paginatedProducts = useMemo(() => {
+    const start = (page - 1) * PAGE_SIZE;
+    return filtered.slice(start, start + PAGE_SIZE);
+  }, [filtered, page]);
 
   /* ─── Stats ─── */
   const totalValue = products.reduce((sum, p) => sum + p.price, 0);
@@ -298,7 +312,7 @@ export default function AdminDashboard() {
                 </tr>
               </thead>
               <tbody>
-                {filtered.map((p) => (
+                {paginatedProducts.map((p) => (
                   <tr key={p.id} className="border-b border-[#f5f5f5] last:border-0 hover:bg-[#fafafa] transition-colors">
                     <td className="px-5 py-3">
                       <div className="flex items-center gap-3">
@@ -347,8 +361,32 @@ export default function AdminDashboard() {
               </tbody>
             </table>
           </div>
-          <div className="px-5 py-3 border-t border-[#f5f5f5] text-xs text-[#a3a3a3]">
-            Showing {filtered.length} of {products.length} pieces
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 px-5 py-3 border-t border-[#f5f5f5] text-xs text-[#737373]">
+            <span>
+              Showing {(page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, filtered.length)} of {filtered.length} pieces
+              {filtered.length !== products.length ? ` (${products.length} total)` : ""}
+            </span>
+            {totalPages > 1 && (
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  disabled={page === 1}
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#e5e5e5] px-2.5 py-1.5 text-xs text-[#0a0a0a] hover:bg-[#fafafa] disabled:opacity-40 disabled:cursor-not-allowed"
+                >
+                  <ChevronLeft size={14} /> Prev
+                </button>
+                <span className="px-2 text-[#737373]">
+                  Page {page} of {totalPages}
+                </span>
+                <button
+                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                  disabled={page === totalPages}
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#e5e5e5] px-2.5 py-1.5 text-xs text-[#0a0a0a] hover:bg-[#fafafa] disabled:opacity-40 disabled:cursor-not-allowed"
+                >
+                  Next <ChevronRight size={14} />
+                </button>
+              </div>
+            )}
           </div>
         </div>
       )}
