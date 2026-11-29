@@ -1,10 +1,16 @@
 import React from "react"
 import type { Metadata } from 'next'
-import { Inter } from 'next/font/google'
+import { Inter, Cormorant_Garamond } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import './globals.css'
 
 const inter = Inter({ subsets: ["latin"], variable: '--font-inter' });
+const cormorantGaramond = Cormorant_Garamond({
+  subsets: ["latin"],
+  weight: ["500"],
+  style: ["italic"],
+  variable: "--font-cormorant-garamond",
+});
 
 export const metadata: Metadata = {
   title: 'DGJ',
@@ -76,7 +82,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className={`${inter.variable} font-sans antialiased`}>
+      <body className={`${inter.variable} ${cormorantGaramond.variable} font-sans antialiased`}>
         <CurrencyProvider>
           <CartProvider>
             <CartAlertProvider checkoutHref="/products">

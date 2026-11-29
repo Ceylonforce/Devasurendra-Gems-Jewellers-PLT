@@ -5,7 +5,6 @@ import type { ComponentProps, ReactNode } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import {
 	FacebookIcon,
-	FrameIcon,
 	InstagramIcon,
 	LinkedinIcon,
 	YoutubeIcon,
@@ -69,9 +68,21 @@ export function FooterDark() {
 
 			<div className="grid w-full gap-8 xl:grid-cols-3 xl:gap-8">
 				<AnimatedContainer className="space-y-4">
-					<FrameIcon className="size-8 text-neutral-900" />
+					<div className="flex flex-wrap items-center gap-4">
+						<img
+							src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-N1Vl4bB8ckUFcUyFW9t68vL4fvcL40.png"
+							alt="Devasurendra Gems and Jewellers logo"
+							className="h-11 w-auto object-contain"
+						/>
+						<span aria-hidden="true" className="h-7 w-px bg-neutral-300" />
+						<img
+							src="/images/ceylonforce-logo.png"
+							alt="Ceylonforce logo"
+							className="h-8 w-auto object-contain opacity-90"
+						/>
+					</div>
 					<p className="mt-8 text-sm text-neutral-500 md:mt-0">
-						© {new Date().getFullYear()} Asme. All rights reserved.
+						© All rights reserved.
 					</p>
 				</AnimatedContainer>
 

@@ -20,7 +20,7 @@ const goldTextGradient = {
 
 const sideImages = [
   {
-    src: "/images/hero-side-1.png",
+    src: "/images/hero-side-1.jpg",
     alt: "Gold gemstone necklace on a dark velvet surface",
     position: "left",
     span: 1,
@@ -38,7 +38,7 @@ const sideImages = [
     span: 1,
   },
   {
-    src: "/images/hero-side-4.png",
+    src: "/images/hero-side-4.jpg",
     alt: "Ruby earrings and gold rings",
     position: "right",
     span: 1,
@@ -47,6 +47,7 @@ const sideImages = [
 
 export function HeroSection() {
   const sectionRef = useRef<HTMLElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const [scrollProgress, setScrollProgress] = useState(0);
 
   useEffect(() => {
@@ -88,6 +89,22 @@ export function HeroSection() {
   // Vertical offset for side columns to move them up on mobile
   const sideTranslateY = -(imageProgress * 15); // Move up by 15% when fully expanded
 
+  // Smoothly crossfade from video to hero-side-0.jpg once the center container narrows more
+  const rawCropFade = Math.max(0, Math.min(1, (imageProgress - 0.8) / 0.18));
+  const croppedImageOpacity = rawCropFade * rawCropFade * (3 - 2 * rawCropFade);
+  const isVideoHidden = croppedImageOpacity >= 0.999;
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    if (isVideoHidden) {
+      video.pause();
+    } else if (video.paused) {
+      video.play().catch(() => {});
+    }
+  }, [isVideoHidden]);
+
   return (
     <section ref={sectionRef} className="relative bg-background">
       {/* Sticky container for scroll animation */}
@@ -128,7 +145,7 @@ export function HeroSection() {
               ))}
             </div>
 
-            {/* Main Hero Image - Center */}
+            {/* Main Hero Media - Center */}
             <div 
               className="relative overflow-hidden will-change-transform"
               style={{
@@ -138,12 +155,28 @@ export function HeroSection() {
                 borderRadius: `${borderRadius}px`,
               }}
             >
+              <video
+                ref={videoRef}
+                src="/images/hero-mono.mp4"
+                aria-label="Modern DGJ jewellery collection with gemstone details"
+                autoPlay
+                loop
+                muted
+                playsInline
+                preload="auto"
+                className="absolute inset-0 z-10 h-full w-full object-cover"
+                style={{
+                  opacity: isVideoHidden ? 0 : 1,
+                  visibility: isVideoHidden ? "hidden" : "visible",
+                }}
+              />
               <Image
-                src="/images/hero-mono.png"
+                src="/images/hero-side-0.jpg"
                 alt="Modern DGJ jewellery collection with gemstone details"
                 fill
-                className="absolute inset-0 z-10 object-cover"
                 priority
+                className="pointer-events-none absolute inset-0 z-[15] object-cover will-change-[opacity] transition-opacity duration-200 ease-out"
+                style={{ opacity: croppedImageOpacity }}
               />
               <div
                 className="pointer-events-none absolute inset-0 z-20 flex items-start justify-center pt-[25%] md:pt-[10%]"
@@ -217,10 +250,10 @@ export function HeroSection() {
 
       {/* Tagline Section - Fixed at bottom */}
       <div 
-        className="pointer-events-none fixed bottom-0 left-0 right-0 z-10 px-6 pb-12 md:px-12 md:pb-16 lg:px-20 lg:pb-20"
+        className="pointer-events-none fixed bottom-0 left-0 right-0 z-20 px-4 pb-10 sm:px-6 sm:pb-12 md:px-12 md:pb-16 lg:px-20 lg:pb-20"
         style={{ opacity: textOpacity }}
       >
-        <p className="mx-auto max-w-2xl text-center text-2xl leading-relaxed text-white md:text-3xl lg:text-[2.5rem] lg:leading-snug">
+        <p className="dgj-hero-tagline mx-auto max-w-5xl">
           Rare stones, timeless craft
           <br />
           made for generations.

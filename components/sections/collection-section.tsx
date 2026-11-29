@@ -8,7 +8,7 @@ const accessories = [
     name: "Compact Model",
     description: "120m² living space with optimal energy efficiency",
     price: "$285,000",
-    image: "/images/hero-side-1.png",
+    image: "/images/hero-side-1.jpg",
   },
   {
     id: 2,
@@ -22,7 +22,7 @@ const accessories = [
     name: "Premium Model",
     description: "250m² expansive design with maximum comfort",
     price: "$525,000",
-    image: "/images/hero-side-4.png",
+    image: "/images/hero-side-4.jpg",
   },
 ];
 
