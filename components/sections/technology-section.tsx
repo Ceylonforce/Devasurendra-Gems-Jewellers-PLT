@@ -64,19 +64,6 @@ function ScrollRevealText({ text }: { text: string }) {
   );
 }
 
-const sideImages = [
-  {
-    src: "/images/interior-view.png",
-    alt: "Interior view with landscape",
-    position: "left",
-  },
-  {
-    src: "/images/rusted-metal.png",
-    alt: "Rusted metal texture",
-    position: "right",
-  },
-];
-
 const textCycles = [
   "Design & Sustainability.",
   "Passive Energy.",
@@ -210,7 +197,7 @@ export function TechnologySection() {
                 muted
                 playsInline
                 preload="auto"
-                className="h-full w-full object-cover"
+                className="absolute inset-0 h-full w-full object-cover"
               />
             </div>
 
@@ -314,7 +301,7 @@ export function TechnologySection() {
                 muted
                 playsInline
                 preload="auto"
-                className="h-full w-full object-cover"
+                className="absolute inset-0 h-full w-full object-cover"
               />
             </div>
 
