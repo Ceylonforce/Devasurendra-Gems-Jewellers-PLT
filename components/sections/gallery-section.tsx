@@ -76,10 +76,10 @@ export function GallerySection() {
             const imageProgress = (scrollProgress * images.length) - index;
             const stackProgress = Math.max(0, Math.min(1, imageProgress));
             
-            // Images start below and move up to stack
-            let translateY = (1 - stackProgress) * 100; // 100% to 0%
-            let scale = 0.8 + (stackProgress * 0.2); // 0.8 to 1
-            let opacity = stackProgress;
+            // Images start below and move up to stack (first image starts visible)
+            const translateY = index === 0 ? 0 : (1 - stackProgress) * 100; // 100% to 0%
+            let scale = index === 0 ? 1 : 0.8 + (stackProgress * 0.2); // 0.8 to 1
+            const opacity = index === 0 ? 1 : stackProgress;
             
             // Last image expands to fullscreen smoothly
             if (isLast) {

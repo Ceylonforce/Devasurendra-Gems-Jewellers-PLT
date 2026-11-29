@@ -47,13 +47,13 @@ export default function GalleryPage() {
 						setTimeout(() => router.back(), 200);
 					}
 				}}
-				className="fixed top-6 right-6 z-50 p-2 hover:opacity-80 transition-opacity"
+				className="fixed top-6 right-6 z-50 rounded-full border border-border bg-background/80 p-2.5 text-foreground shadow-sm backdrop-blur-md hover:opacity-80 transition-opacity"
 				aria-label="Close gallery"
 			>
-				<MenuToggleIcon open={open} className="size-8 text-white drop-shadow-lg" duration={300} />
+				<MenuToggleIcon open={open} className="size-7 text-foreground" duration={300} />
 			</button>
 
-			<div className="text-center fixed bottom-10 left-0 right-0 font-mono uppercase text-[11px] font-semibold text-white drop-shadow-lg">
+			<div className="pointer-events-none text-center fixed bottom-10 left-0 right-0 font-mono uppercase text-[11px] font-semibold text-foreground/80">
 				<p>Use mouse wheel, arrow keys, or touch to navigate</p>
 				<p className="opacity-60">
 					Auto-play resumes after 3 seconds of inactivity
