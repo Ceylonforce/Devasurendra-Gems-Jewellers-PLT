@@ -5,11 +5,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { X, Plus, Minus, Trash2, ShoppingBag, ArrowRight, ShieldCheck, Gem } from "lucide-react";
 import { useCart } from "@/lib/cart-context";
-import { useCurrency } from "@/lib/currency-context";
 
 export function CartDrawer() {
-  const { items, isOpen, closeCart, updateQuantity, removeFromCart, totalCount, totalPriceLKR } = useCart();
-  const { formatPrice, currency } = useCurrency();
+  const { items, isOpen, closeCart, updateQuantity, removeFromCart, totalCount } = useCart();
 
   // Prevent background scrolling when cart drawer is open
   useEffect(() => {
@@ -155,17 +153,6 @@ export function CartDrawer() {
                         <Plus size={12} />
                       </button>
                     </div>
-
-                    <div className="text-right">
-                      <p className="text-xs sm:text-sm font-semibold text-foreground">
-                        {formatPrice(item.price * item.quantity)}
-                      </p>
-                      {item.quantity > 1 && (
-                        <p className="text-[10px] text-muted-foreground">
-                          {formatPrice(item.price)} each
-                        </p>
-                      )}
-                    </div>
                   </div>
                 </div>
               </div>
@@ -178,16 +165,8 @@ export function CartDrawer() {
           <div className="border-t border-border bg-card/50 p-4 sm:p-6 space-y-3 sm:space-y-4">
             <div className="space-y-1.5 text-sm">
               <div className="flex justify-between text-muted-foreground text-xs">
-                <span>Subtotal ({currency})</span>
-                <span className="text-foreground font-semibold">{formatPrice(totalPriceLKR)}</span>
-              </div>
-              <div className="flex justify-between text-muted-foreground text-xs">
                 <span>Shipping &amp; Insurance</span>
                 <span className="text-emerald-600 font-medium">Complimentary</span>
-              </div>
-              <div className="border-t border-border pt-2 flex justify-between text-base font-semibold text-foreground">
-                <span>Total</span>
-                <span>{formatPrice(totalPriceLKR)}</span>
               </div>
             </div>
 
@@ -201,8 +180,7 @@ export function CartDrawer() {
                       `   • Category: ${i.category}${i.gem ? ` (${i.gem})` : ""}\n` +
                       `   • Metal: ${i.metal}\n` +
                       (i.description ? `   • Details: ${i.description}\n` : "") +
-                      `   • Quantity: ${i.quantity}\n` +
-                      `   • Price: ${formatPrice(i.price * i.quantity)}`
+                      `   • Quantity: ${i.quantity}`
                   )
                   .join("\n\n");
 
@@ -210,10 +188,7 @@ export function CartDrawer() {
                   `Hello Devasurendra Gems & Jewellers,\n\n` +
                   `I would like to inquire about purchasing the following pieces from your collection:\n\n` +
                   `${itemsDetails}\n\n` +
-                  `━━━━━━━━━━━━━━━━━━━━\n` +
-                  `💰 Total: ${formatPrice(totalPriceLKR)} (${currency})\n` +
-                  `━━━━━━━━━━━━━━━━━━━━\n\n` +
-                  `Please confirm availability and assist me with securing this order. Thank you!`
+                  `Please confirm availability and pricing for these pieces. Thank you!`
                 );
                 window.open(`https://wa.me/94767686389?text=${message}`, "_blank");
               }}

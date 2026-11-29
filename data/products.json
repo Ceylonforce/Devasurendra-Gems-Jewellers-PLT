@@ -3822,19 +3822,6 @@
     "createdAt": "2024-12-03T10:00:00.000Z"
   },
   {
-    "id": "303",
-    "name": "Amethyst & Zirconia Earrings",
-    "category": "Earrings",
-    "gem": "Amethyst",
-    "metal": "Silver",
-    "price": 46000,
-    "oldPrice": null,
-    "image": "/images/products/earrings-amethyst-and-zirconia-earrings-10.jpg",
-    "second": "/images/products/earrings-amethyst-and-zirconia-earrings-10.jpg",
-    "description": "Handcrafted 925 sterling silver pair of earrings featuring luminous amethyst accents with fine artisanal detailing.",
-    "createdAt": "2024-12-04T10:00:00.000Z"
-  },
-  {
     "id": "304",
     "name": "Amethyst & Zirconia Earrings",
     "category": "Earrings",
@@ -3846,19 +3833,6 @@
     "second": "/images/products/earrings-amethyst-and-zirconia-earrings-11.jpg",
     "description": "Handcrafted 925 sterling silver pair of earrings featuring luminous amethyst accents with fine artisanal detailing.",
     "createdAt": "2024-12-05T10:00:00.000Z"
-  },
-  {
-    "id": "305",
-    "name": "Amethyst & Zirconia Earrings",
-    "category": "Earrings",
-    "gem": "Amethyst",
-    "metal": "Silver",
-    "price": 50000,
-    "oldPrice": null,
-    "image": "/images/products/earrings-amethyst-and-zirconia-earrings-12.jpg",
-    "second": "/images/products/earrings-amethyst-and-zirconia-earrings-12.jpg",
-    "description": "Handcrafted 925 sterling silver pair of earrings featuring luminous amethyst accents with fine artisanal detailing.",
-    "createdAt": "2024-12-06T10:00:00.000Z"
   },
   {
     "id": "306",

@@ -21,7 +21,6 @@ import {
 } from "lucide-react";
 import AnimatedThemeToggler from "@/components/ui/animated-theme-toggler";
 import { FooterSection } from "@/components/sections/footer-section";
-import { useCurrency, CurrencySelector } from "@/lib/currency-context";
 import { useCart } from "@/lib/cart-context";
 import type { Product } from "@/lib/products";
 import initialProductsData from "@/data/products.json";
@@ -38,8 +37,6 @@ export default function ProductsPage() {
   const [gem, setGem] = useState("All");
   const [metal, setMetal] = useState("All");
   const [sort, setSort] = useState("Featured");
-  const [minPrice, setMinPrice] = useState<string>("");
-  const [maxPrice, setMaxPrice] = useState<string>("");
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   // Quick View & Wishlist
@@ -49,7 +46,6 @@ export default function ProductsPage() {
   const [wishlist, setWishlist] = useState<string[]>([]);
   const [visibleCount, setVisibleCount] = useState(12);
 
-  const { formatPrice, currency } = useCurrency();
   const { addToCart, totalCount, toggleCart } = useCart();
 
   // Load products from API
@@ -128,14 +124,8 @@ export default function ProductsPage() {
       // Metal filter
       if (metal !== "All" && p.metal !== metal) return false;
 
-      // Price range
-      if (minPrice && p.price < Number(minPrice)) return false;
-      if (maxPrice && p.price > Number(maxPrice)) return false;
-
       return true;
     }).sort((a, b) => {
-      if (sort === "Price: Low to High") return a.price - b.price;
-      if (sort === "Price: High to Low") return b.price - a.price;
       if (sort === "Name: A-Z") return a.name.localeCompare(b.name);
       if (sort === "Name: Z-A") return b.name.localeCompare(a.name);
       if (sort === "Newest") {
@@ -143,7 +133,7 @@ export default function ProductsPage() {
       }
       return 0; // "Featured"
     });
-  }, [products, search, category, gem, metal, minPrice, maxPrice, sort]);
+  }, [products, search, category, gem, metal, sort]);
 
   const toggleWishlist = (id: string) => {
     setWishlist((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]));
@@ -154,8 +144,6 @@ export default function ProductsPage() {
     setCategory("All");
     setGem("All");
     setMetal("All");
-    setMinPrice("");
-    setMaxPrice("");
     setSort("Featured");
   };
 
@@ -164,8 +152,6 @@ export default function ProductsPage() {
     category !== "All" ||
     gem !== "All" ||
     metal !== "All" ||
-    minPrice !== "" ||
-    maxPrice !== "" ||
     sort !== "Featured";
 
   const paginatedProducts = filteredProducts.slice(0, visibleCount);
@@ -205,11 +191,8 @@ export default function ProductsPage() {
             </span>
           </div>
 
-          {/* Right Action Controls: Currency Selector, Theme Toggler, Cart */}
+          {/* Right Action Controls: Theme Toggler, Cart */}
           <div className="flex items-center gap-1.5 sm:gap-3">
-            {/* Currency Selector Prominently in Navbar */}
-            <CurrencySelector />
-
             {/* Dark/Light Theme Toggler */}
             <AnimatedThemeToggler />
 
@@ -313,8 +296,6 @@ export default function ProductsPage() {
               >
                 <option>Featured</option>
                 <option>Newest</option>
-                <option>Price: Low to High</option>
-                <option>Price: High to Low</option>
                 <option>Name: A-Z</option>
                 <option>Name: Z-A</option>
               </select>
@@ -374,26 +355,6 @@ export default function ProductsPage() {
                 ))}
               </select>
             </div>
-
-            {/* Price Range Inputs */}
-            <div className="flex items-center gap-2">
-              <span className="text-muted-foreground font-medium uppercase tracking-wider text-[10px]">Price ({currency}):</span>
-              <input
-                type="number"
-                placeholder="Min"
-                value={minPrice}
-                onChange={(e) => setMinPrice(e.target.value)}
-                className="w-20 rounded-lg border border-border bg-background px-2 py-1 text-xs text-foreground outline-none"
-              />
-              <span className="text-muted-foreground">-</span>
-              <input
-                type="number"
-                placeholder="Max"
-                value={maxPrice}
-                onChange={(e) => setMaxPrice(e.target.value)}
-                className="w-20 rounded-lg border border-border bg-background px-2 py-1 text-xs text-foreground outline-none"
-              />
-            </div>
           </div>
 
           {/* Reset Filters */}
@@ -440,21 +401,6 @@ export default function ProductsPage() {
               <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/60 px-3 py-1 text-foreground">
                 Query: &ldquo;{search}&rdquo;
                 <button type="button" onClick={() => setSearch("")} className="hover:text-destructive">
-                  <X size={12} />
-                </button>
-              </span>
-            )}
-            {(minPrice || maxPrice) && (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/60 px-3 py-1 text-foreground">
-                Price: {minPrice || 0} - {maxPrice || "∞"}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMinPrice("");
-                    setMaxPrice("");
-                  }}
-                  className="hover:text-destructive"
-                >
                   <X size={12} />
                 </button>
               </span>
@@ -585,12 +531,6 @@ export default function ProductsPage() {
                     <h3 className="text-xs sm:text-sm font-medium text-foreground truncate">{product.name}</h3>
                     <p className="text-[10px] sm:text-[11px] text-muted-foreground mt-0.5 truncate">{product.metal}</p>
                   </div>
-                  <div className="sm:text-right text-xs sm:text-sm shrink-0">
-                    <p className="font-semibold text-foreground">{formatPrice(product.price)}</p>
-                    {product.oldPrice && (
-                      <p className="text-[10px] sm:text-xs text-muted-foreground line-through">{formatPrice(product.oldPrice)}</p>
-                    )}
-                  </div>
                 </div>
               </article>
             ))}
@@ -694,30 +634,6 @@ export default function ProductsPage() {
               </div>
             </div>
 
-            {/* Price Filter in Drawer */}
-            <div className="py-4 border-b border-border">
-              <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-3">
-                Price Range ({currency})
-              </p>
-              <div className="flex items-center gap-2">
-                <input
-                  type="number"
-                  placeholder="Min"
-                  value={minPrice}
-                  onChange={(e) => setMinPrice(e.target.value)}
-                  className="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground outline-none"
-                />
-                <span>-</span>
-                <input
-                  type="number"
-                  placeholder="Max"
-                  value={maxPrice}
-                  onChange={(e) => setMaxPrice(e.target.value)}
-                  className="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground outline-none"
-                />
-              </div>
-            </div>
-
             {/* Actions */}
             <div className="mt-auto pt-6 space-y-3">
               <button
@@ -779,12 +695,6 @@ export default function ProductsPage() {
                   {activeProduct.category} {activeProduct.gem ? `• ${activeProduct.gem}` : ""}
                 </p>
                 <h3 className="max-w-xs text-2xl sm:text-3xl font-medium leading-tight text-foreground">{activeProduct.name}</h3>
-                <div className="mt-4 flex items-baseline gap-3">
-                  <p className="text-2xl font-semibold text-foreground">{formatPrice(activeProduct.price)}</p>
-                  {activeProduct.oldPrice && (
-                    <p className="text-sm text-muted-foreground line-through">{formatPrice(activeProduct.oldPrice)}</p>
-                  )}
-                </div>
                 <p className="mt-6 text-sm leading-7 text-muted-foreground">{activeProduct.description}</p>
 
                 <div className="mt-8">
@@ -853,7 +763,6 @@ export default function ProductsPage() {
                       `✨ Product: ${activeProduct.name}\n` +
                       `💎 Category: ${activeProduct.category}${activeProduct.gem ? ` (${activeProduct.gem})` : ""}\n` +
                       `🪙 Metal: ${modalMetal}\n` +
-                      `💰 Price: ${formatPrice(activeProduct.price * modalQuantity)} (${formatPrice(activeProduct.price)} each)\n` +
                       (activeProduct.description ? `📝 Details: ${activeProduct.description}\n` : "") +
                       `🔢 Quantity: ${modalQuantity}\n\n` +
                       `Please confirm availability and assist me with securing this piece. Thank you!`

@@ -4,7 +4,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, ChevronDown, Heart, Minus, Plus, Search, ShoppingBag, SlidersHorizontal, X } from "lucide-react";
-import { useCurrency } from "@/lib/currency-context";
 import { useCart } from "@/lib/cart-context";
 import initialProductsData from "@/data/products.json";
 
@@ -39,7 +38,6 @@ export function FeaturedProductsSection() {
   const [selectedMetal, setSelectedMetal] = useState<string>("");
   const [wishlist, setWishlist] = useState<(string | number)[]>([]);
 
-  const { formatPrice } = useCurrency();
   const { addToCart } = useCart();
 
   // Fetch dynamic products from the API
@@ -98,7 +96,9 @@ export function FeaturedProductsSection() {
         (gem === "All" || p.gem === gem) &&
         (metal === "All" || p.metal === metal)
     );
-    return [...filtered].sort((a, b) => sort === "Price, low to high" ? a.price - b.price : sort === "Price, high to low" ? b.price - a.price : 0);
+    return [...filtered].sort((a, b) =>
+      sort === "Name, A to Z" ? a.name.localeCompare(b.name) : sort === "Name, Z to A" ? b.name.localeCompare(a.name) : 0
+    );
   }, [products, category, gem, metal, sort]);
 
   const toggleWishlist = (id: string | number) => setWishlist((items) => items.includes(id) ? items.filter((item) => item !== id) : [...items, id]);
@@ -154,8 +154,8 @@ export function FeaturedProductsSection() {
               className="rounded-full border border-border bg-background px-3 py-2 text-foreground outline-none"
             >
               <option>Featured</option>
-              <option>Price, low to high</option>
-              <option>Price, high to low</option>
+              <option>Name, A to Z</option>
+              <option>Name, Z to A</option>
             </select>
           </label>
         </div>
@@ -291,12 +291,6 @@ export function FeaturedProductsSection() {
                   </p>
                   <h3 className="text-xs sm:text-sm font-medium text-foreground truncate">{product.name}</h3>
                 </div>
-                <div className="sm:text-right text-xs sm:text-sm shrink-0">
-                  <p className="font-semibold text-foreground">{formatPrice(product.price)}</p>
-                  {product.oldPrice && (
-                    <p className="text-[10px] sm:text-xs text-muted-foreground line-through">{formatPrice(product.oldPrice)}</p>
-                  )}
-                </div>
               </div>
             </article>
           ))}
@@ -357,12 +351,6 @@ export function FeaturedProductsSection() {
                   {active.category} {active.gem ? `• ${active.gem}` : ""}
                 </p>
                 <h3 className="max-w-xs text-2xl sm:text-3xl font-medium leading-tight text-foreground">{active.name}</h3>
-                <div className="mt-4 flex items-baseline gap-3">
-                  <p className="text-2xl font-semibold text-foreground">{formatPrice(active.price)}</p>
-                  {active.oldPrice && (
-                    <p className="text-sm text-muted-foreground line-through">{formatPrice(active.oldPrice)}</p>
-                  )}
-                </div>
                 <p className="mt-6 text-sm leading-7 text-muted-foreground">{active.description}</p>
 
                 <div className="mt-8">
@@ -428,7 +416,6 @@ export function FeaturedProductsSection() {
                       `✨ Product: ${active.name}\n` +
                       `💎 Category: ${active.category}${active.gem ? ` (${active.gem})` : ""}\n` +
                       `🪙 Metal: ${selectedMetal}\n` +
-                      `💰 Price: ${formatPrice(active.price * quantity)} (${formatPrice(active.price)} each)\n` +
                       (active.description ? `📝 Details: ${active.description}\n` : "") +
                       `🔢 Quantity: ${quantity}\n\n` +
                       `Please confirm availability and assist me with securing this piece. Thank you!`
