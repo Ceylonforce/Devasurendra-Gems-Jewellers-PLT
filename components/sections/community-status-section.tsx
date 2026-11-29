@@ -13,16 +13,16 @@ const CommunityOrbit = dynamic(() => import('@/components/ui/builders-community-
 
 const items: OrbitItem[] = [
   { kind: 'status', ring: 'outer', angle: 132, label: 'New collection unveiled' },
-  { kind: 'card', ring: 'outer', angle: 112.6, emoji: '💎', badge: 24 },
+  { kind: 'card', ring: 'outer', angle: 112.6, src: '/images/zoom-emerald-necklace.jpg', alt: 'Emerald and diamond halo pendant necklace', badge: 24 },
   { kind: 'pill', ring: 'outer', angle: 90, icon: <Gem size={13} strokeWidth={2} />, label: 'Certified gemstones' },
   { kind: 'pill', ring: 'outer', angle: 67.6, icon: <Sparkles size={13} strokeWidth={2} />, label: 'Hand-finished' },
-  { kind: 'avatar', ring: 'outer', angle: 50.9, src: '/images/mono-2.png', alt: 'Gold jewellery detail', color: '#ead7bb' },
+  { kind: 'avatar', ring: 'outer', angle: 50.9, src: '/images/040e36b1-d16f-474b-a712-a9979e6ab479.png', alt: 'Sculptural gold and black onyx pendant', color: '#141414' },
   { kind: 'pill', ring: 'outer', angle: 35.2, icon: <HeartHandshake size={13} strokeWidth={2} />, label: 'Trusted since 1971' },
-  { kind: 'avatar', ring: 'inner', angle: 137.2, src: '/images/mono-3.jpg', alt: 'Jewellery craftsmanship', color: '#d8c3a5' },
+  { kind: 'avatar', ring: 'inner', angle: 137.2, src: '/images/zoom-blue-topaz-hoops.jpg', alt: 'Blue topaz and gold hoop earrings', color: '#141414' },
   { kind: 'pill', ring: 'inner', angle: 116.6, icon: <Sparkles size={13} strokeWidth={2} />, label: 'Made with care' },
-  { kind: 'avatar', ring: 'inner', angle: 90, src: '/images/mono-4.png', alt: 'Diamond jewellery', color: '#d9dce2', size: 48 },
-  { kind: 'card', ring: 'inner', angle: 63.3, emoji: '💍' },
-  { kind: 'check', ring: 'inner', angle: 41.8 },
+  { kind: 'avatar', ring: 'inner', angle: 90, src: '/images/5b3bdb95-fac7-4d22-aa97-98b5d547b2db.png', alt: 'Pear-cut diamond halo solitaire ring', color: '#141414', size: 54 },
+  { kind: 'card', ring: 'inner', angle: 63.3, src: '/images/zoom-sapphire-ring.jpg', alt: 'Royal blue sapphire and white gold diamond ring' },
+  { kind: 'avatar', ring: 'inner', angle: 41.8, src: '/images/7638f650-8586-4403-8c13-141921a04f9d.png', alt: 'Handcrafted gold and diamond cuff bangle', color: '#141414', size: 54 },
 ]
 
 const stats: OrbitStat[] = [

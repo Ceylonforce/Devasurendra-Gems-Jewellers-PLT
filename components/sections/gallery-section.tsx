@@ -11,7 +11,7 @@ export function GallerySection() {
   const images = [
     { src: "/images/mono-1.png", alt: "Devasurendra signature gemstone craftsmanship" },
     { src: "/images/mono-2.png", alt: "Devasurendra handcrafted gold jewellery" },
-    { src: "/images/mono-3.jpg", alt: "Devasurendra heirloom ring detail" },
+    { src: "/images/mono-3.jpg", alt: "Blue sapphire pavé feather drop earrings" },
     { src: "/images/mono-4-wide.jpg", alt: "Royal blue sapphire and diamond gold ring" },
   ];
 
