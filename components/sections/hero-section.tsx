@@ -149,12 +149,12 @@ export function HeroSection() {
                 className="pointer-events-none absolute inset-0 z-20 flex items-start justify-center pt-[25%] md:pt-[10%]"
                 style={{ opacity: textOpacity }}
               >
-                <div className="flex w-[min(92vw,1100px)] flex-col items-center text-center">
+                <div className="flex w-[min(94vw,1200px)] flex-col items-center text-center">
                   <h1 aria-label={words[0]} className="flex w-full max-w-full flex-col items-center text-[clamp(1.65rem,8.7vw,9rem)] font-semibold uppercase leading-[0.88] tracking-[-0.075em] md:text-[clamp(2.75rem,8.7vw,9rem)]">
                     {titleLines.map((line, index) => (
                       <span
                         key={line.text}
-                        className="relative block animate-[slideUp_0.8s_ease-out_forwards] opacity-0"
+                        className="relative block whitespace-nowrap pl-[0.1em] pr-[0.175em] py-[0.04em] -my-[0.04em] animate-[slideUp_0.8s_ease-out_forwards] opacity-0"
                         style={{
                           ...goldTextGradient,
                           animationDelay: `${index * 0.08}s`,
