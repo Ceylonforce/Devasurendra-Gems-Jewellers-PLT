@@ -12,7 +12,7 @@ type TestimonialItem = {
 }
 
 const STORE_NAME = "Devasurendra Gems & Jewellers"
-const STORE_ADDRESS = "No. 1/36, Lighthouse Street, Galle Fort, Galle, Sri Lanka"
+const STORE_ADDRESS = "No 40 Lighthouse Street, Galle Fort, Galle, Sri Lanka"
 const STORE_HOURS = "Open Daily · 10:00 AM – 8:00 PM"
 const STORE_MOBILE = "+94 76 76 86 389"
 const STORE_PHONE = "+94 91 22 30 808"
@@ -21,7 +21,7 @@ const STORE_MAP_QUERY = encodeURIComponent(
 )
 const DEFAULT_GOOGLE_MAPS_URL = `https://www.google.com/maps/search/?api=1&query=${STORE_MAP_QUERY}`
 const GOOGLE_DIRECTIONS_URL = `https://www.google.com/maps/dir/?api=1&destination=${STORE_MAP_QUERY}`
-const GOOGLE_MAP_EMBED_URL = `https://maps.google.com/maps?q=6.02685,80.21785&t=&z=17&ie=UTF8&iwloc=near&output=embed`
+const GOOGLE_MAP_EMBED_URL = `https://maps.google.com/maps?q=6.0270235,80.216482&t=&z=17&ie=UTF8&iwloc=near&output=embed`
 
 const fallbackTestimonials: TestimonialItem[] = [
   { name: "Anjali Perera", profession: "Verified customer", description: "The craftsmanship and attention to detail were exceptional. My engagement ring is even more beautiful than I imagined.", avatar: "/images/4312e1bb-e030-4528-b6df-8a6ea69fe384.png" },
