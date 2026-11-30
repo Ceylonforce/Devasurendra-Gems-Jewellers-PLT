@@ -1,10 +1,16 @@
 import React from "react"
 import type { Metadata } from 'next'
-import { Inter } from 'next/font/google'
+import { Cormorant_Garamond, Inter } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import './globals.css'
 
 const inter = Inter({ subsets: ["latin"], variable: '--font-inter' });
+const cormorant = Cormorant_Garamond({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600"],
+  style: ["normal", "italic"],
+  variable: '--font-cormorant',
+});
 
 export const metadata: Metadata = {
   title: 'DGJ',
@@ -42,6 +48,9 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head>
+        <link rel="preload" as="image" href="/images/dgj-logo-preloader.webp" />
+        <link rel="preload" as="image" href="/images/curtain-left.webp" />
+        <link rel="preload" as="image" href="/images/curtain-right.webp" />
         {/* Suppress third-party browser extension errors (e.g. MetaMask inpage.js) from triggering the Next.js dev overlay */}
         <script
           dangerouslySetInnerHTML={{
@@ -76,7 +85,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className={`${inter.variable} font-sans antialiased`}>
+      <body className={`${inter.variable} ${cormorant.variable} font-sans antialiased`}>
         <CurrencyProvider>
           <CartProvider>
             <CartAlertProvider checkoutHref="/products">

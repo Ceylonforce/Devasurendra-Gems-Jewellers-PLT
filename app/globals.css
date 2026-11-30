@@ -427,3 +427,90 @@
 .animate-fade-in {
   animation: fadeIn 0.7s ease-out forwards;
 }
+
+/* Haute-Joaillerie Preloader Utilities */
+.font-luxury {
+  font-family: var(--font-cormorant), "Cormorant Garamond", "Times New Roman", Georgia, serif;
+}
+
+@keyframes dgj-gold-shimmer {
+  0% {
+    background-position: 180% 50%;
+  }
+  100% {
+    background-position: -80% 50%;
+  }
+}
+
+@keyframes dgj-orbit-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes dgj-orbit-reverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes dgj-caustic-drift {
+  0%, 100% {
+    opacity: 0.45;
+    transform: translate3d(-4%, -2%, 0) scale(1);
+  }
+  50% {
+    opacity: 0.75;
+    transform: translate3d(4%, 2%, 0) scale(1.06);
+  }
+}
+
+.dgj-gold-foil-text {
+  background: linear-gradient(
+    110deg,
+    #b79a5c 0%,
+    #e9dcc0 22%,
+    #fff4d6 34%,
+    #c6a355 48%,
+    #9f7322 65%,
+    #e8d8b5 84%,
+    #b79a5c 100%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: dgj-gold-shimmer 4.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.dgj-orbit-cw {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: dgj-orbit-slow 34s linear infinite;
+}
+
+.dgj-orbit-ccw {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: dgj-orbit-reverse 46s linear infinite;
+}
+
+.dgj-caustic {
+  animation: dgj-caustic-drift 7s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dgj-gold-foil-text,
+  .dgj-orbit-cw,
+  .dgj-orbit-ccw,
+  .dgj-caustic {
+    animation: none;
+  }
+}

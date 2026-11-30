@@ -12,25 +12,29 @@ import { FooterSection } from "@/components/sections/footer-section";
 import { CommunityStatusSection } from "@/components/sections/community-status-section";
 import LiquidGlassCursor from "@/components/ui/liquid-glass-cursor";
 import { JewelryZoomParallax } from "@/components/ui/zoom-parallax";
+import { SitePreloader } from "@/components/site-preloader";
 
 export default function Home() {
   return (
-    <LiquidGlassCursor size={72} className="min-h-screen bg-background">
-      <main className="min-h-screen bg-background">
-      <Header />
-      <HeroSection />
-      <PhilosophySection />
-      <FeaturedProductsSection />
-      <TechnologySection />
-      <GallerySection />
-      <CollectionSection />
-      <JewelryZoomParallax />
-      <RuixenBentoCards />
-      <CommunityStatusSection />
-      <EditorialSection />
-      <TestimonialsSection />
-      <FooterSection />
-      </main>
-    </LiquidGlassCursor>
+    <>
+      <SitePreloader />
+      <LiquidGlassCursor size={72} className="min-h-screen bg-background">
+        <main className="min-h-screen bg-background">
+        <Header />
+        <HeroSection />
+        <PhilosophySection />
+        <FeaturedProductsSection />
+        <TechnologySection />
+        <GallerySection />
+        <CollectionSection />
+        <JewelryZoomParallax />
+        <RuixenBentoCards />
+        <CommunityStatusSection />
+        <EditorialSection />
+        <TestimonialsSection />
+        <FooterSection />
+        </main>
+      </LiquidGlassCursor>
+    </>
   );
 }

@@ -5,10 +5,10 @@ import { useEffect, useRef, useState } from "react";
 
 const titleLines = [
   { text: "DEVASURENDRA", overlay: "A" },
-  { text: "GEMS AND", overlay: "D" },
-  { text: "JEWELLERS", overlay: "S" },
+  { text: "JEWELLERS", overlay: "D" },
+  { text: "(PVT) LTD", overlay: "S" },
 ];
-const words = ["Devasurendra Gems and Jewellers", "ESTD 1971"];
+const words = ["Devasurendra Jewellers (Pvt) Ltd", "ESTD 1971"];
 
 const goldTextGradient = {
   background: "linear-gradient(132deg, #c9bd97 0%, #b79a5c 33%, #b07c21 66%, #d0c3af 100%)",
