@@ -14,7 +14,7 @@ type TestimonialItem = {
 const STORE_NAME = "Devasurendra Gems & Jewellers"
 const STORE_ADDRESS = "No. 1/36, Lighthouse Street, Galle Fort, Galle, Sri Lanka"
 const STORE_HOURS = "Open Daily · 10:00 AM – 8:00 PM"
-const STORE_MOBILE = "+94 767686389"
+const STORE_MOBILE = "+94 76 76 86 389"
 const STORE_PHONE = "+94 91 22 30 808"
 const STORE_MAP_QUERY = encodeURIComponent(
   "Devasurendra Gems and Jewellers, Lighthouse Street, Galle Fort, Sri Lanka"
