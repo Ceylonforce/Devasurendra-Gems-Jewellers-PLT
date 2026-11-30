@@ -1,5 +1,5 @@
 import React from "react"
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { Cormorant_Garamond, Inter } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import './globals.css'
@@ -11,6 +11,12 @@ const cormorant = Cormorant_Garamond({
   style: ["normal", "italic"],
   variable: '--font-cormorant',
 });
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+}
 
 export const metadata: Metadata = {
   title: 'DGJ',
@@ -46,11 +52,14 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" className="dark" suppressHydrationWarning>
       <head>
         <link rel="preload" as="image" href="/images/dgj-logo-preloader.webp" />
-        <link rel="preload" as="image" href="/images/curtain-left.webp" />
-        <link rel="preload" as="image" href="/images/curtain-right.webp" />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var t=localStorage.getItem('theme');document.documentElement.classList.toggle('dark',t!=='light');}catch(e){}})();`,
+          }}
+        />
         {/* Suppress third-party browser extension errors (e.g. MetaMask inpage.js) from triggering the Next.js dev overlay */}
         <script
           dangerouslySetInnerHTML={{

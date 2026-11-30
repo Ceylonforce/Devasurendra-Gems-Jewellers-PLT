@@ -33,7 +33,7 @@ export function SitePreloader() {
     };
   }, [phase]);
 
-  // Respect prefers-reduced-motion without restarting the loader effect
+  // Respect prefers-reduced-motion
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     const update = () => {
@@ -173,20 +173,16 @@ export function SitePreloader() {
       videoTimeoutId = window.setTimeout(done, 4500);
     });
 
-    // 3. Critical hero split images (device-aware) + preloader assets
+    // 3. Critical hero split images (device-aware) + logo
     const isMobile = window.matchMedia("(max-width: 767px)").matches;
     const criticalImageUrls = isMobile
       ? [
           "/images/dgj-logo-preloader.webp",
-          "/images/curtain-left.webp",
-          "/images/curtain-right.webp",
           "/images/hero-side-0.png",
           "/images/hero-side-3.png",
         ]
       : [
           "/images/dgj-logo-preloader.webp",
-          "/images/curtain-left.webp",
-          "/images/curtain-right.webp",
           "/images/hero-side-0.png",
           "/images/hero-side-1.jpg",
           "/images/hero-side-2.png",
@@ -252,17 +248,20 @@ export function SitePreloader() {
     let revealTimer = 0;
     let doneTimer = 0;
     let revealTriggered = false;
-    const MIN_VISIBLE_MS = 950;
+    const MIN_VISIBLE_MS = 850;
 
     const tick = () => {
       if (cancelled) return;
 
       const elapsed = performance.now() - startedAtRef.current;
-      const warmFloor = Math.min(16, (elapsed / 420) * 16);
+      const warmFloor = Math.min(18, (elapsed / 400) * 18);
       const desired = Math.max(targetProgressRef.current, allReadyRef.current ? 100 : warmFloor);
 
       const diff = desired - displayProgressRef.current;
-      const step = allReadyRef.current && elapsed >= MIN_VISIBLE_MS ? Math.max(diff * 0.15, 1.35) : diff * 0.09;
+      const step =
+        allReadyRef.current && elapsed >= MIN_VISIBLE_MS
+          ? Math.max(diff * 0.16, 1.5)
+          : diff * 0.09;
       displayProgressRef.current = Math.min(100, displayProgressRef.current + Math.max(0, step));
 
       setDisplayProgress(displayProgressRef.current);
@@ -284,8 +283,8 @@ export function SitePreloader() {
             if (cancelled) return;
             hasPlayedPreloader = true;
             setPhase("done");
-          }, isReduced ? 360 : 1120);
-        }, isReduced ? 110 : 320);
+          }, isReduced ? 260 : 780);
+        }, isReduced ? 80 : 180);
         return;
       }
 
@@ -316,111 +315,95 @@ export function SitePreloader() {
       role="status"
       aria-live="polite"
       aria-label={`Loading Devasurendra Jewellers, ${roundedPct} percent`}
-      className={`fixed inset-0 z-[200] select-none overflow-hidden ${
+      className={`fixed inset-0 z-[200] flex h-lvh w-screen flex-col items-center justify-center select-none overflow-hidden bg-white text-neutral-900 dark:bg-black dark:text-white will-change-transform ${
         isOpening ? "pointer-events-none" : "pointer-events-auto"
       }`}
+      style={{
+        transform:
+          !reducedMotion && isOpening
+            ? "translate3d(0, -100%, 0)"
+            : "translate3d(0, 0, 0)",
+        opacity: reducedMotion && isOpening ? 0 : 1,
+        transition: reducedMotion
+          ? "opacity 260ms ease-out"
+          : "transform 760ms cubic-bezier(0.76, 0, 0.24, 1)",
+      }}
     >
-      {/* Deep Obsidian Stage Backdrop behind the Parted Velvet Curtains */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 transition-opacity ease-out"
-        style={{
-          background:
-            "radial-gradient(ellipse 40% 32% at 50% 0%, rgba(214, 162, 68, 0.16) 0%, rgba(72, 46, 12, 0.06) 44%, #060403 100%)",
-          opacity: isOpening ? 0 : 1,
-          transitionDuration: reducedMotion ? "360ms" : "780ms",
-          transitionDelay: isOpening ? "140ms" : "0ms",
-        }}
-      />
+      <style jsx>{`
+        @keyframes dgjShimmer {
+          0% {
+            transform: translate3d(-120%, 0, 0);
+          }
+          100% {
+            transform: translate3d(120%, 0, 0);
+          }
+        }
+        .dgj-shimmer-sweep {
+          animation: dgjShimmer 1.45s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        }
+      `}</style>
 
-      {/* Left Photorealistic Velvet Curtain Drape */}
+      {/* Centered Logo with YouTube-style Shimmer + Percentage */}
       <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 left-0 w-[50.8%] will-change-transform"
-        style={{
-          transform: !reducedMotion && isOpening ? "translate3d(-104%, 0, 0)" : "translate3d(0, 0, 0)",
-          opacity: reducedMotion && isOpening ? 0 : 1,
-          transition: reducedMotion
-            ? "opacity 360ms ease-out"
-            : "transform 1080ms cubic-bezier(0.76, 0, 0.24, 1)",
-        }}
+        className={`relative z-10 flex w-full flex-col items-center justify-center px-6 text-center transition-opacity duration-200 ease-out ${
+          isRevealing ? "opacity-0" : "opacity-100"
+        }`}
       >
-        <img
-          src="/images/curtain-left.webp"
-          alt=""
-          loading="eager"
-          fetchPriority="high"
-          className="h-full w-full object-fill"
-        />
-      </div>
-
-      {/* Right Photorealistic Velvet Curtain Drape */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 right-0 w-[50.8%] will-change-transform"
-        style={{
-          transform: !reducedMotion && isOpening ? "translate3d(104%, 0, 0)" : "translate3d(0, 0, 0)",
-          opacity: reducedMotion && isOpening ? 0 : 1,
-          transition: reducedMotion
-            ? "opacity 360ms ease-out"
-            : "transform 1080ms cubic-bezier(0.76, 0, 0.24, 1)",
-        }}
-      >
-        <img
-          src="/images/curtain-right.webp"
-          alt=""
-          loading="eager"
-          fetchPriority="high"
-          className="h-full w-full object-fill"
-        />
-      </div>
-
-      {/* Centered Official Logo & Inlaid Brushed-Gold Loading Bar */}
-      <div
-        className="relative z-10 flex h-full w-full flex-col items-center justify-center px-6 transition-opacity duration-400 ease-out"
-        style={{ opacity: isRevealing || isOpening ? 0 : 1 }}
-      >
-        <img
-          src="/images/dgj-logo-preloader.webp"
-          alt="Devasurendra Jewellers emblem"
-          loading="eager"
-          fetchPriority="high"
-          className="mt-8 h-auto w-[185px] object-contain sm:mt-12 sm:w-[250px]"
-        />
-
-        {/* Inlaid Brushed-Gold Architectural Rail with Diamond Finials */}
-        <div className="mt-12 flex w-[min(74vw,340px)] items-center gap-2.5 sm:mt-14">
-          {/* Left Diamond Finial */}
-          <span
+        <div className="relative mx-auto w-[170px] overflow-hidden sm:w-[220px]">
+          {/* Base muted skeleton logo */}
+          <img
+            src="/images/dgj-logo-preloader.webp"
+            alt=""
             aria-hidden="true"
-            className="h-1.5 w-1.5 shrink-0 rotate-45 border border-[#c9a962]/70 transition-colors duration-300"
+            loading="eager"
+            fetchPriority="high"
+            className="block h-auto w-full object-contain opacity-20 grayscale"
+          />
+
+          {/* Progressive gold color fill */}
+          <img
+            src="/images/dgj-logo-preloader.webp"
+            alt="Devasurendra Jewellers emblem"
+            loading="eager"
+            fetchPriority="high"
+            className="absolute inset-0 block h-auto w-full object-contain"
             style={{
-              backgroundColor: pct > 0 ? "#dfc17c" : "#0b0804",
+              clipPath: `inset(${100 - pct}% 0 0 0)`,
+              transition: "clip-path 120ms linear",
             }}
           />
 
-          {/* Recessed Bevel Track */}
-          <div className="relative h-[7px] flex-1 rounded-full border border-[#c9a962]/35 bg-[#0a0704]/90 p-[1.5px]">
+          {/* YouTube-style diagonal shimmer sweep masked to the logo */}
+          {!reducedMotion && (
             <div
-              className="h-full rounded-full"
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 overflow-hidden"
               style={{
-                width: `${pct}%`,
-                background:
-                  "linear-gradient(90deg, #7c5618 0%, #b88c38 38%, #e4c67a 80%, #f7e6b7 100%)",
-                boxShadow: "inset 0 1px 0 rgba(255, 248, 224, 0.45)",
+                WebkitMaskImage: "url('/images/dgj-logo-preloader.webp')",
+                maskImage: "url('/images/dgj-logo-preloader.webp')",
+                WebkitMaskSize: "contain",
+                maskSize: "contain",
+                WebkitMaskRepeat: "no-repeat",
+                maskRepeat: "no-repeat",
+                WebkitMaskPosition: "center",
+                maskPosition: "center",
               }}
-            />
-          </div>
-
-          {/* Right Diamond Finial */}
-          <span
-            aria-hidden="true"
-            className="h-1.5 w-1.5 shrink-0 rotate-45 border border-[#c9a962]/70 transition-colors duration-300"
-            style={{
-              backgroundColor: pct >= 99.5 ? "#f3dca1" : "#0b0804",
-            }}
-          />
+            >
+              <div
+                className="dgj-shimmer-sweep h-full w-full will-change-transform"
+                style={{
+                  background:
+                    "linear-gradient(105deg, transparent 25%, rgba(255,255,255,0.65) 50%, transparent 75%)",
+                }}
+              />
+            </div>
+          )}
         </div>
+
+        {/* Minimal Loading Percentage (pl-[0.32em] offsets trailing tracking) */}
+        <p className="mt-6 pl-[0.32em] text-center text-[11px] font-medium uppercase tracking-[0.32em] tabular-nums text-neutral-500 dark:text-neutral-400">
+          {roundedPct}%
+        </p>
       </div>
     </div>
   );

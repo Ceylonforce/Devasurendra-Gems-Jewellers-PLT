@@ -10,7 +10,7 @@ type AnimatedThemeTogglerProps = { className?: string }
 
 export function AnimatedThemeToggler({ className }: AnimatedThemeTogglerProps) {
   const buttonRef = useRef<HTMLButtonElement>(null)
-  const [darkMode, setDarkMode] = useState(false)
+  const [darkMode, setDarkMode] = useState(true)
 
   useEffect(() => {
     const stored = localStorage.getItem("theme")

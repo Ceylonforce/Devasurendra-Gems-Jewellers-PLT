@@ -129,7 +129,7 @@ export function HeroSection() {
   return (
     <section ref={sectionRef} className="relative bg-background">
       {/* Sticky container for scroll animation */}
-      <div className="sticky top-0 h-screen overflow-hidden bg-black">
+      <div className="sticky top-0 h-lvh overflow-hidden bg-black">
         {isMobile ? (
           <div className="relative h-full w-full overflow-hidden">
             {/* Phase 1 (Mobile): Full-screen Hero Video & Title Animation */}
@@ -163,19 +163,14 @@ export function HeroSection() {
                         key={line.text}
                         className="relative block whitespace-nowrap pl-[0.1em] pr-[0.175em] py-[0.04em] -my-[0.04em] animate-[slideUp_0.8s_ease-out_forwards] opacity-0"
                         style={{
-                          ...goldTextGradient,
                           animationDelay: `${index * 0.08}s`,
                           transition: "all 1.5s",
                           transitionTimingFunction: "cubic-bezier(0.86, 0, 0.07, 1)",
                         }}
                       >
-                        <span
-                          aria-hidden="true"
-                          className="pointer-events-none absolute left-1/2 top-1/2 z-20 -translate-x-1/2 -translate-y-1/2 select-none text-[1.15em] font-light leading-none tracking-[-0.12em] text-[#e3c978]/45 md:text-[1.5em]"
-                        >
-                          {line.overlay}
+                        <span className="relative z-10 inline-block px-[0.1em]" style={goldTextGradient}>
+                          {line.text}
                         </span>
-                        <span className="relative z-10">{line.text}</span>
                       </span>
                     ))}
                   </h1>
@@ -306,19 +301,14 @@ export function HeroSection() {
                         key={line.text}
                         className="relative block whitespace-nowrap pl-[0.1em] pr-[0.175em] py-[0.04em] -my-[0.04em] animate-[slideUp_0.8s_ease-out_forwards] opacity-0"
                         style={{
-                          ...goldTextGradient,
                           animationDelay: `${index * 0.08}s`,
                           transition: "all 1.5s",
                           transitionTimingFunction: "cubic-bezier(0.86, 0, 0.07, 1)",
                         }}
                       >
-                        <span
-                          aria-hidden="true"
-                          className="pointer-events-none absolute left-1/2 top-1/2 z-20 -translate-x-1/2 -translate-y-1/2 select-none text-[1.15em] font-light leading-none tracking-[-0.12em] text-[#e3c978]/45 md:text-[1.5em]"
-                        >
-                          {line.overlay}
+                        <span className="relative z-10 inline-block px-[0.1em]" style={goldTextGradient}>
+                          {line.text}
                         </span>
-                        <span className="relative z-10">{line.text}</span>
                       </span>
                     ))}
                   </h1>
