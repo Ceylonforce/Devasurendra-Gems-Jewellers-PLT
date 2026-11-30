@@ -64,11 +64,16 @@ export function EditorialSection() {
         
       </div>
 
-      {/* Full-width jewellery artwork with the original parallax motion */}
-      <div ref={videoRef} className="relative aspect-[16/9] w-full overflow-hidden md:aspect-[21/9]">
-        <img
-          src="/images/showroom-interior.jpg"
-          alt="Devasurendra Gems and Jewellers showroom interior"
+      {/* Full-width showroom video with the original parallax motion */}
+      <div ref={videoRef} className="relative aspect-[16/9] w-full overflow-hidden bg-black md:aspect-[21/9]">
+        <video
+          aria-label="Devasurendra Gems and Jewellers showroom interior"
+          poster="/images/showroom-interior.jpg"
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="auto"
           className="absolute inset-0 h-full w-full object-cover"
           style={{
             transform: `scale(1.15) translate3d(0, ${parallaxY}px, 0) translateZ(0)`,
@@ -77,7 +82,10 @@ export function EditorialSection() {
             WebkitBackfaceVisibility: "hidden",
             willChange: "transform",
           }}
-        />
+        >
+          <source src="/images/showroom-interior.mp4?v=2" type="video/mp4" />
+          <source src="/images/showroom-interior.mov" type="video/quicktime" />
+        </video>
       </div>
 
       {/* Specs Grid */}

@@ -1,26 +1,26 @@
 "use client";
 
-import { FadeImage } from "@/components/fade-image";
-
-const accessories = [
+const services = [
   {
     id: 1,
     name: "World Wide Delivery",
     description: "Secure, insured shipping of your gems and jewellery to over 100 countries",
-    image: "/images/hero-side-1.jpg",
+    video: "/videos/service-worldwide-delivery.mp4?v=2",
+    poster: "/images/zoom-emerald-necklace.jpg",
   },
   {
     id: 2,
     name: "Life Time Guarantee",
     description: "Every piece is certified authentic and backed by our lifetime quality promise",
-    image: "/images/hero-side-2.png",
+    video: "/videos/service-lifetime-guarantee.mp4?v=2",
+    poster: "/images/zoom-sapphire-ring.jpg",
   },
   {
     id: 3,
     name: "Free Product Service",
     description: "Complimentary cleaning, polishing, and resizing to keep your jewellery brilliant",
-
-    image: "/images/hero-side-4.png",
+    video: "/videos/service-free-product-service.mp4?v=2",
+    poster: "/images/mono-3.jpg",
   },
 ];
 
@@ -34,19 +34,24 @@ export function CollectionSection() {
         </h2>
       </div>
 
-      {/* Accessories Grid/Carousel */}
+      {/* Services Grid/Carousel */}
       <div className="pb-24">
         {/* Mobile: Horizontal Carousel */}
         <div className="flex gap-6 overflow-x-auto px-6 pb-4 md:hidden snap-x snap-mandatory scrollbar-hide">
-          {accessories.map((accessory) => (
-            <div key={accessory.id} className="group flex-shrink-0 w-[75vw] snap-center">
-              {/* Image */}
-              <div className="relative aspect-[2/3] overflow-hidden rounded-2xl bg-secondary">
-                <FadeImage
-                  src={accessory.image || "/placeholder.svg"}
-                  alt={accessory.name}
-                  fill
-                  className="object-cover group-hover:scale-105"
+          {services.map((service) => (
+            <div key={service.id} className="group flex-shrink-0 w-[75vw] snap-center">
+              {/* Video */}
+              <div className="relative aspect-[2/3] overflow-hidden rounded-2xl bg-black">
+                <video
+                  src={service.video}
+                  poster={service.poster}
+                  aria-label={service.name}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  preload="auto"
+                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                 />
               </div>
 
@@ -55,15 +60,12 @@ export function CollectionSection() {
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex-1">
                     <h3 className="text-lg font-medium leading-snug text-foreground">
-                      {accessory.name}
+                      {service.name}
                     </h3>
                     <p className="mt-2 text-sm text-muted-foreground">
-                      {accessory.description}
+                      {service.description}
                     </p>
                   </div>
-                  <span className="text-lg font-medium text-foreground">
-                    {accessory.price}
-                  </span>
                 </div>
               </div>
             </div>
@@ -72,15 +74,20 @@ export function CollectionSection() {
 
         {/* Desktop: Grid */}
         <div className="hidden md:grid md:grid-cols-3 gap-8 md:px-12 lg:px-20">
-          {accessories.map((accessory) => (
-            <div key={accessory.id} className="group">
-              {/* Image */}
-              <div className="relative aspect-[2/3] overflow-hidden rounded-2xl bg-secondary">
-                <FadeImage
-                  src={accessory.image || "/placeholder.svg"}
-                  alt={accessory.name}
-                  fill
-                  className="object-cover group-hover:scale-105"
+          {services.map((service) => (
+            <div key={service.id} className="group">
+              {/* Video */}
+              <div className="relative aspect-[2/3] overflow-hidden rounded-2xl bg-black">
+                <video
+                  src={service.video}
+                  poster={service.poster}
+                  aria-label={service.name}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  preload="auto"
+                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                 />
               </div>
 
@@ -89,15 +96,12 @@ export function CollectionSection() {
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex-1">
                     <h3 className="text-lg font-medium leading-snug text-foreground">
-                      {accessory.name}
+                      {service.name}
                     </h3>
                     <p className="mt-2 text-sm text-muted-foreground">
-                      {accessory.description}
+                      {service.description}
                     </p>
                   </div>
-                  <span className="font-medium text-foreground text-2xl">
-                    {accessory.price}
-                  </span>
                 </div>
               </div>
             </div>
