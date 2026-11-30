@@ -14,6 +14,7 @@ type TestimonialItem = {
 const STORE_NAME = "Devasurendra Gems & Jewellers"
 const STORE_ADDRESS = "No. 1/36, Lighthouse Street, Galle Fort, Galle, Sri Lanka"
 const STORE_HOURS = "Open Daily · 10:00 AM – 8:00 PM"
+const STORE_MOBILE = "+94 767686389"
 const STORE_PHONE = "+94 91 22 30 808"
 const STORE_MAP_QUERY = encodeURIComponent(
   "Devasurendra Gems and Jewellers, Lighthouse Street, Galle Fort, Sri Lanka"
@@ -221,11 +222,16 @@ export default function FUITestimonialWithSlide() {
                       <Clock className="size-4 shrink-0 text-foreground/60" />
                       <span>{STORE_HOURS}</span>
                     </div>
-                    <div className="flex items-center gap-2.5">
-                      <Phone className="size-4 shrink-0 text-foreground/60" />
-                      <a href="tel:+94912230808" className="hover:underline">
-                        {STORE_PHONE}
-                      </a>
+                    <div className="flex items-start gap-2.5">
+                      <Phone className="mt-0.5 size-4 shrink-0 text-foreground/60" />
+                      <div className="flex flex-col gap-1">
+                        <a href="tel:+94767686389" className="hover:underline">
+                          {STORE_MOBILE}
+                        </a>
+                        <a href="tel:+94912230808" className="hover:underline">
+                          {STORE_PHONE}
+                        </a>
+                      </div>
                     </div>
                   </div>
 
