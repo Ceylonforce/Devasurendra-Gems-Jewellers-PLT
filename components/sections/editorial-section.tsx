@@ -73,7 +73,7 @@ export function EditorialSection() {
           loop
           muted
           playsInline
-          preload="auto"
+          preload="metadata"
           className="absolute inset-0 h-full w-full object-cover"
           style={{
             transform: `scale(1.15) translate3d(0, ${parallaxY}px, 0) translateZ(0)`,

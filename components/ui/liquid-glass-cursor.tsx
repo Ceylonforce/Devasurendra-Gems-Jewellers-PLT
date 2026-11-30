@@ -29,10 +29,9 @@ export default function LiquidGlassCursor({ children, size = 72, className = "" 
     <div
       className={`relative ${className}`}
       onMouseMove={(event) => {
-        const rect = event.currentTarget.getBoundingClientRect()
-        rawX.set(event.clientX - rect.left)
-        rawY.set(event.clientY - rect.top)
-        setActive(true)
+        rawX.set(event.clientX)
+        rawY.set(event.clientY)
+        if (!active) setActive(true)
       }}
       onMouseEnter={() => setActive(true)}
       onMouseLeave={() => setActive(false)}
@@ -41,7 +40,7 @@ export default function LiquidGlassCursor({ children, size = 72, className = "" 
       {mounted && (
         <motion.div
           aria-hidden="true"
-          className="pointer-events-none absolute left-0 top-0 z-[60] hidden rounded-full border border-white/45 bg-white/[0.12] shadow-[inset_2px_3px_10px_rgba(255,255,255,0.28),inset_-4px_-5px_12px_rgba(0,0,0,0.32),0_8px_24px_rgba(0,0,0,0.2)] backdrop-blur-[2px] md:block"
+          className="pointer-events-none fixed left-0 top-0 z-[60] hidden rounded-full border border-white/45 bg-white/[0.12] shadow-[inset_2px_3px_10px_rgba(255,255,255,0.28),inset_-4px_-5px_12px_rgba(0,0,0,0.32),0_8px_24px_rgba(0,0,0,0.2)] backdrop-blur-[2px] will-change-transform md:block"
           style={{ x: lensX, y: lensY, width: size, height: size, opacity }}
         >
           <span className="absolute left-[18%] top-[14%] size-[22%] rounded-full bg-white/45 blur-[2px]" />
