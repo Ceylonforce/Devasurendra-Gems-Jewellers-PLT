@@ -2,14 +2,26 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ShoppingBag } from "lucide-react";
 import LiquidMorphFloatingMenu from "@/components/ui/liquid-morph-floating-menu";
 import AnimatedThemeToggler from "@/components/ui/animated-theme-toggler";
 import { useCart } from "@/lib/cart-context";
 
 export function Header() {
+  const pathname = usePathname();
   const [isScrolled, setIsScrolled] = useState(false);
   const { totalCount, toggleCart } = useCart();
+
+  const handleLogoClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (pathname === "/") {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (window.location.hash) {
+        window.history.replaceState(null, "", "/");
+      }
+    }
+  };
 
   useEffect(() => {
     const handleScroll = () => {
@@ -36,6 +48,7 @@ export function Header() {
           {/* Logo */}
           <Link
             href="/"
+            onClick={handleLogoClick}
             aria-label="DGJ home"
             className="flex h-12 w-36 shrink-0 items-center justify-start transition-opacity duration-300 hover:opacity-80"
           >

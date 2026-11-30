@@ -21,6 +21,84 @@ type GooglePlaceReview = {
 
 const STORE_QUERY = "Devasurendra Gems and Jewellers, Lighthouse Street, Galle Fort, Sri Lanka";
 const DEFAULT_GOOGLE_MAPS_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(STORE_QUERY)}`;
+const DEFAULT_FEATURABLE_WIDGET_ID = "fcb86bf2-07df-407f-b042-7c5b6fdadbf2";
+
+type FeaturableReview = {
+  author?: {
+    name?: string;
+    avatarUrl?: string;
+  };
+  text?: string;
+  originalText?: string;
+  rating?: { value?: number; max?: number };
+  publishedAt?: string;
+};
+
+type FeaturableResponse = {
+  success?: boolean;
+  widget?: {
+    reviews?: FeaturableReview[];
+    gbpLocationSummary?: {
+      reviewsCount?: number;
+      rating?: number;
+      writeAReviewUri?: string;
+    };
+  };
+};
+
+function formatReviewDate(isoDate?: string): string {
+  if (!isoDate) return "";
+  const date = new Date(isoDate);
+  if (Number.isNaN(date.getTime())) return "";
+  return ` • ${date.toLocaleDateString("en-US", { month: "short", year: "numeric" })}`;
+}
+
+async function fetchFeaturableReviews(): Promise<{
+  reviews: ReviewItem[];
+  rating: number | null;
+  userRatingCount: number | null;
+  googleMapsUri: string;
+} | null> {
+  const widgetId = process.env.FEATURABLE_WIDGET_ID || DEFAULT_FEATURABLE_WIDGET_ID;
+  if (!widgetId) return null;
+
+  try {
+    const res = await fetch(
+      `https://api.featurable.com/v2/widgets/${encodeURIComponent(widgetId)}`,
+      {
+        headers: { Accept: "application/json" },
+        next: { revalidate: 3600 },
+      }
+    );
+    if (!res.ok) return null;
+
+    const data = (await res.json()) as FeaturableResponse;
+    const rawReviews = data.widget?.reviews ?? [];
+    const reviews: ReviewItem[] = rawReviews
+      .filter((r) => (r.text || r.originalText) && (r.rating?.value ?? 5) >= 4)
+      .map((r) => ({
+        name: r.author?.name || "Verified Client",
+        profession: `Google Review${formatReviewDate(r.publishedAt)}`,
+        description: (r.text || r.originalText || "").trim(),
+        avatar:
+          r.author?.avatarUrl ||
+          "/images/products/rings-blue-sapphire-and-moissanite-ring-4.jpg",
+        rating: r.rating?.value ?? 5,
+      }));
+
+    if (reviews.length === 0) return null;
+
+    const summary = data.widget?.gbpLocationSummary;
+    return {
+      reviews,
+      rating: summary?.rating ?? null,
+      userRatingCount: summary?.reviewsCount ?? null,
+      googleMapsUri: summary?.writeAReviewUri || DEFAULT_GOOGLE_MAPS_URL,
+    };
+  } catch {
+    return null;
+  }
+}
 
 async function resolvePlaceId(apiKey: string): Promise<string | null> {
   if (process.env.GOOGLE_PLACE_ID) {
@@ -48,6 +126,17 @@ async function resolvePlaceId(apiKey: string): Promise<string | null> {
 }
 
 export async function GET() {
+  const featurable = await fetchFeaturableReviews();
+  if (featurable) {
+    return NextResponse.json({
+      source: "google",
+      rating: featurable.rating,
+      userRatingCount: featurable.userRatingCount,
+      googleMapsUri: featurable.googleMapsUri,
+      reviews: featurable.reviews,
+    });
+  }
+
   const apiKey = process.env.GOOGLE_PLACES_API_KEY;
 
   if (!apiKey) {

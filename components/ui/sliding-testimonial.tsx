@@ -146,16 +146,16 @@ export default function FUITestimonialWithSlide() {
                 </div>
               </div>
 
-              <div className="relative overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)]">
+              <div className="relative overflow-hidden py-3 [mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)]">
                 <div className="flex w-max gap-5 animate-x-slider hover:[animation-play-state:paused] motion-reduce:animate-none">
                   {duplicatedTestimonials.map((testimonial, index) => (
                     <article
                       key={`${testimonial.name}-${index}`}
-                      className="flex w-[min(460px,calc(100vw-3rem))] shrink-0 flex-col justify-between rounded-2xl border border-foreground/15 bg-foreground/[0.03] shadow-sm transition-transform duration-500 hover:-translate-y-1.5 hover:bg-foreground/[0.06] sm:w-[min(520px,calc(100vw-4rem))]"
+                      className="flex h-[230px] w-[min(360px,calc(100vw-3rem))] shrink-0 flex-col justify-between rounded-2xl border border-foreground/15 bg-foreground/[0.03] shadow-sm transition-transform duration-500 hover:-translate-y-1.5 hover:bg-foreground/[0.06] sm:h-[250px] sm:w-[min(420px,calc(100vw-4rem))]"
                     >
-                      <div className="px-5 py-6 sm:px-7 sm:py-7">
+                      <div className="overflow-hidden px-5 py-5 sm:px-6 sm:py-5">
                         {typeof testimonial.rating === "number" && (
-                          <div className="mb-3 flex items-center gap-1 text-amber-500" aria-label={`${testimonial.rating} stars`}>
+                          <div className="mb-2.5 flex items-center gap-1 text-amber-500" aria-label={`${testimonial.rating} stars`}>
                             {Array.from({ length: 5 }).map((_, i) => (
                               <Star
                                 key={i}
@@ -164,7 +164,7 @@ export default function FUITestimonialWithSlide() {
                             ))}
                           </div>
                         )}
-                        <p className="text-pretty text-base font-light leading-relaxed tracking-tight sm:text-lg md:text-xl">
+                        <p className="line-clamp-4 text-pretty text-sm font-light leading-relaxed tracking-tight sm:text-base">
                           &ldquo;{testimonial.description}&rdquo;
                         </p>
                       </div>
