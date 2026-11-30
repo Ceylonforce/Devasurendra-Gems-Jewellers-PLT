@@ -5,20 +5,21 @@ import { FadeImage } from "@/components/fade-image";
 const accessories = [
   {
     id: 1,
-    name: "Compact Model",
-    description: "120m² living space with optimal energy efficiency",
+    name: "World Wide Delivery",
+    description: "Secure, insured shipping of your gems and jewellery to over 100 countries",
     image: "/images/hero-side-1.jpg",
   },
   {
     id: 2,
-    name: "Standard Model",
-    description: "180m² perfect balance of space and sustainability",
+    name: "Life Time Guarantee",
+    description: "Every piece is certified authentic and backed by our lifetime quality promise",
     image: "/images/hero-side-2.png",
   },
   {
     id: 3,
-    name: "Premium Model",
-    description: "250m² expansive design with maximum comfort",
+    name: "Free Product Service",
+    description: "Complimentary cleaning, polishing, and resizing to keep your jewellery brilliant",
+
     image: "/images/hero-side-4.png",
   },
 ];
@@ -29,7 +30,7 @@ export function CollectionSection() {
       {/* Section Title */}
       <div className="px-6 py-20 md:px-12 lg:px-20 md:py-10">
         <h2 className="text-3xl font-medium tracking-tight text-foreground md:text-4xl">
-          Surface Options
+          Our Services
         </h2>
       </div>
 
