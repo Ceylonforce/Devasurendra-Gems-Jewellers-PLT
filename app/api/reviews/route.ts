@@ -19,12 +19,52 @@ type GooglePlaceReview = {
   };
 };
 
+const STORE_QUERY = "Devasurendra Gems and Jewellers, Lighthouse Street, Galle Fort, Sri Lanka";
+const DEFAULT_GOOGLE_MAPS_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(STORE_QUERY)}`;
+
+async function resolvePlaceId(apiKey: string): Promise<string | null> {
+  if (process.env.GOOGLE_PLACE_ID) {
+    return process.env.GOOGLE_PLACE_ID;
+  }
+
+  try {
+    const searchRes = await fetch("https://places.googleapis.com/v1/places:searchText", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Goog-Api-Key": apiKey,
+        "X-Goog-FieldMask": "places.id",
+      },
+      body: JSON.stringify({ textQuery: STORE_QUERY }),
+      next: { revalidate: 86400 },
+    });
+
+    if (!searchRes.ok) return null;
+    const searchData = (await searchRes.json()) as { places?: Array<{ id?: string }> };
+    return searchData.places?.[0]?.id ?? null;
+  } catch {
+    return null;
+  }
+}
+
 export async function GET() {
   const apiKey = process.env.GOOGLE_PLACES_API_KEY;
-  const placeId = process.env.GOOGLE_PLACE_ID;
 
-  if (!apiKey || !placeId) {
-    return NextResponse.json({ source: "fallback", reviews: [] });
+  if (!apiKey) {
+    return NextResponse.json({
+      source: "fallback",
+      googleMapsUri: DEFAULT_GOOGLE_MAPS_URL,
+      reviews: [],
+    });
+  }
+
+  const placeId = await resolvePlaceId(apiKey);
+  if (!placeId) {
+    return NextResponse.json({
+      source: "fallback",
+      googleMapsUri: DEFAULT_GOOGLE_MAPS_URL,
+      reviews: [],
+    });
   }
 
   try {
@@ -33,20 +73,25 @@ export async function GET() {
       {
         headers: {
           "X-Goog-Api-Key": apiKey,
-          "X-Goog-FieldMask": "reviews,rating,userRatingCount",
+          "X-Goog-FieldMask": "reviews,rating,userRatingCount,googleMapsUri",
         },
         next: { revalidate: 3600 },
       }
     );
 
     if (!res.ok) {
-      return NextResponse.json({ source: "fallback", reviews: [] });
+      return NextResponse.json({
+        source: "fallback",
+        googleMapsUri: DEFAULT_GOOGLE_MAPS_URL,
+        reviews: [],
+      });
     }
 
     const data = (await res.json()) as {
       reviews?: GooglePlaceReview[];
       rating?: number;
       userRatingCount?: number;
+      googleMapsUri?: string;
     };
 
     const reviews: ReviewItem[] = (data.reviews ?? [])
@@ -71,9 +116,14 @@ export async function GET() {
       source: reviews.length > 0 ? "google" : "fallback",
       rating: data.rating ?? null,
       userRatingCount: data.userRatingCount ?? null,
+      googleMapsUri: data.googleMapsUri ?? DEFAULT_GOOGLE_MAPS_URL,
       reviews,
     });
   } catch {
-    return NextResponse.json({ source: "fallback", reviews: [] });
+    return NextResponse.json({
+      source: "fallback",
+      googleMapsUri: DEFAULT_GOOGLE_MAPS_URL,
+      reviews: [],
+    });
   }
 }
