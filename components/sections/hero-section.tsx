@@ -155,6 +155,7 @@ export function HeroSection() {
               <video
                 ref={videoRef}
                 src="/images/hero-mono.mp4"
+                poster="/images/hero-poster.jpg"
                 aria-label="Modern DGJ jewellery collection with gemstone details"
                 autoPlay
                 loop
@@ -282,6 +283,7 @@ export function HeroSection() {
                 <video
                   ref={videoRef}
                   src="/images/hero-mono.mp4"
+                  poster="/images/hero-poster.jpg"
                   aria-label="Modern DGJ jewellery collection with gemstone details"
                   autoPlay
                   loop
