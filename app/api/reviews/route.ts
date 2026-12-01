@@ -125,36 +125,17 @@ async function resolvePlaceId(apiKey: string): Promise<string | null> {
   }
 }
 
-export async function GET() {
-  const featurable = await fetchFeaturableReviews();
-  if (featurable) {
-    return NextResponse.json({
-      source: "google",
-      rating: featurable.rating,
-      userRatingCount: featurable.userRatingCount,
-      googleMapsUri: featurable.googleMapsUri,
-      reviews: featurable.reviews,
-    });
-  }
-
+async function fetchGooglePlaceDetails(): Promise<{
+  rating: number | null;
+  userRatingCount: number | null;
+  googleMapsUri: string | null;
+  reviews: ReviewItem[];
+} | null> {
   const apiKey = process.env.GOOGLE_PLACES_API_KEY;
-
-  if (!apiKey) {
-    return NextResponse.json({
-      source: "fallback",
-      googleMapsUri: DEFAULT_GOOGLE_MAPS_URL,
-      reviews: [],
-    });
-  }
+  if (!apiKey) return null;
 
   const placeId = await resolvePlaceId(apiKey);
-  if (!placeId) {
-    return NextResponse.json({
-      source: "fallback",
-      googleMapsUri: DEFAULT_GOOGLE_MAPS_URL,
-      reviews: [],
-    });
-  }
+  if (!placeId) return null;
 
   try {
     const res = await fetch(
@@ -164,17 +145,11 @@ export async function GET() {
           "X-Goog-Api-Key": apiKey,
           "X-Goog-FieldMask": "reviews,rating,userRatingCount,googleMapsUri",
         },
-        next: { revalidate: 3600 },
+        next: { revalidate: 300 },
       }
     );
 
-    if (!res.ok) {
-      return NextResponse.json({
-        source: "fallback",
-        googleMapsUri: DEFAULT_GOOGLE_MAPS_URL,
-        reviews: [],
-      });
-    }
+    if (!res.ok) return null;
 
     const data = (await res.json()) as {
       reviews?: GooglePlaceReview[];
@@ -201,18 +176,46 @@ export async function GET() {
         };
       });
 
-    return NextResponse.json({
-      source: reviews.length > 0 ? "google" : "fallback",
+    return {
       rating: data.rating ?? null,
       userRatingCount: data.userRatingCount ?? null,
-      googleMapsUri: data.googleMapsUri ?? DEFAULT_GOOGLE_MAPS_URL,
+      googleMapsUri: data.googleMapsUri ?? null,
       reviews,
-    });
+    };
   } catch {
+    return null;
+  }
+}
+
+export async function GET() {
+  const [featurable, googlePlace] = await Promise.all([
+    fetchFeaturableReviews(),
+    fetchGooglePlaceDetails(),
+  ]);
+
+  if (featurable) {
     return NextResponse.json({
-      source: "fallback",
-      googleMapsUri: DEFAULT_GOOGLE_MAPS_URL,
-      reviews: [],
+      source: "google",
+      rating: googlePlace?.rating ?? featurable.rating,
+      userRatingCount: googlePlace?.userRatingCount ?? featurable.userRatingCount,
+      googleMapsUri: googlePlace?.googleMapsUri ?? featurable.googleMapsUri,
+      reviews: featurable.reviews,
     });
   }
+
+  if (googlePlace) {
+    return NextResponse.json({
+      source: googlePlace.reviews.length > 0 ? "google" : "fallback",
+      rating: googlePlace.rating,
+      userRatingCount: googlePlace.userRatingCount,
+      googleMapsUri: googlePlace.googleMapsUri ?? DEFAULT_GOOGLE_MAPS_URL,
+      reviews: googlePlace.reviews,
+    });
+  }
+
+  return NextResponse.json({
+    source: "fallback",
+    googleMapsUri: DEFAULT_GOOGLE_MAPS_URL,
+    reviews: [],
+  });
 }
