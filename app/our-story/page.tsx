@@ -1,6 +1,16 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import FlowArt, { FlowSection } from '@/components/ui/story-scroll'
 import { MenuToggleIcon } from '@/components/ui/menu-toggle-icon'
+
+export const metadata: Metadata = {
+  title: 'Our Story',
+  description:
+    'Since 1971, Devasurendra Gems & Jewellers in Galle Fort has paired traditional Sri Lankan craftsmanship with authentic gemstones.',
+  alternates: {
+    canonical: '/our-story',
+  },
+}
 
 const detailClass = 'text-[clamp(.9rem,1.25vw,1.05rem)] leading-relaxed opacity-75'
 const heroTitleClass = 'font-anton text-[clamp(3.25rem,min(11vw,12vh),10.5rem)] uppercase leading-[.86] tracking-tight'

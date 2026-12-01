@@ -18,10 +18,63 @@ export const viewport: Viewport = {
   viewportFit: 'cover',
 }
 
+const SITE_URL = 'https://www.devasurendrajewellers.com';
+
 export const metadata: Metadata = {
-  title: 'DGJ',
-  description: 'DGJ — rare gemstones and timeless jewellery crafted for generations.',
-  generator: 'v0.app',
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: 'Devasurendra Gems & Jewellers | Fine Jewellery & Ceylon Sapphires in Galle Fort',
+    template: '%s | Devasurendra Gems & Jewellers',
+  },
+  description:
+    'Trusted family jewellers in Galle Fort, Sri Lanka since 1971. Discover certified Ceylon sapphires, natural gemstones, and handcrafted gold, diamond, and bespoke fine jewellery.',
+  keywords: [
+    'Devasurendra Gems and Jewellers',
+    'DGJ Galle Fort',
+    'Galle Fort jewellers',
+    'Ceylon sapphires Sri Lanka',
+    'fine jewellery Sri Lanka',
+    'custom engagement rings Galle',
+    'natural gemstones Sri Lanka',
+    'Lighthouse Street Galle Fort',
+  ],
+  alternates: {
+    canonical: '/',
+  },
+  openGraph: {
+    type: 'website',
+    locale: 'en_US',
+    url: SITE_URL,
+    siteName: 'Devasurendra Gems & Jewellers',
+    title: 'Devasurendra Gems & Jewellers | Fine Jewellery & Ceylon Sapphires',
+    description:
+      'Trusted family jewellers in Galle Fort, Sri Lanka since 1971. Certified Ceylon sapphires and handcrafted fine jewellery.',
+    images: [
+      {
+        url: '/images/hero-poster.jpg',
+        width: 1920,
+        height: 1080,
+        alt: 'Devasurendra Gems & Jewellers — Galle Fort, Sri Lanka',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Devasurendra Gems & Jewellers | Galle Fort, Sri Lanka',
+    description:
+      'Trusted family jewellers in Galle Fort since 1971. Certified Ceylon sapphires and handcrafted fine jewellery.',
+    images: ['/images/hero-poster.jpg'],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
+  },
   icons: {
     icon: [
       {
@@ -41,6 +94,56 @@ export const metadata: Metadata = {
   },
 }
 
+const jewelryStoreSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'JewelryStore',
+  name: 'Devasurendra Gems & Jewellers (Pvt) Ltd',
+  alternateName: 'DGJ',
+  url: SITE_URL,
+  image: `${SITE_URL}/images/hero-poster.jpg`,
+  logo: 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-N1Vl4bB8ckUFcUyFW9t68vL4fvcL40.png',
+  description:
+    'Family-run fine jewellers in Galle Fort, Sri Lanka since 1971, specialising in certified Ceylon sapphires, natural gemstones, and handcrafted bespoke jewellery.',
+  foundingDate: '1971',
+  telephone: ['+94767686389', '+94912230808'],
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: 'No 40 Lighthouse Street, Galle Fort',
+    addressLocality: 'Galle',
+    postalCode: '80000',
+    addressCountry: 'LK',
+  },
+  geo: {
+    '@type': 'GeoCoordinates',
+    latitude: 6.0270235,
+    longitude: 80.216482,
+  },
+  openingHoursSpecification: [
+    {
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: [
+        'Monday',
+        'Tuesday',
+        'Wednesday',
+        'Thursday',
+        'Friday',
+        'Saturday',
+        'Sunday',
+      ],
+      opens: '10:00',
+      closes: '20:00',
+    },
+  ],
+  aggregateRating: {
+    '@type': 'AggregateRating',
+    ratingValue: '5.0',
+    reviewCount: '449',
+  },
+  sameAs: [
+    'https://www.tiktok.com/@devasurendra.jewe?_r=1&_t=ZS-9BohcHRWxlt',
+  ],
+};
+
 import { CurrencyProvider } from "@/lib/currency-context"
 import { CartProvider } from "@/lib/cart-context"
 import { CartDrawer } from "@/components/cart/cart-drawer"
@@ -55,6 +158,12 @@ export default function RootLayout({
     <html lang="en" className="dark" suppressHydrationWarning>
       <head>
         <link rel="preload" as="image" href="/images/dgj-logo-preloader.webp" />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(jewelryStoreSchema),
+          }}
+        />
         <script
           dangerouslySetInnerHTML={{
             __html: `(function(){try{var t=localStorage.getItem('theme');document.documentElement.classList.toggle('dark',t!=='light');}catch(e){}})();`,
