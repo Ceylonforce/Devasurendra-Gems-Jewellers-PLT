@@ -79,7 +79,7 @@ export function ZoomParallax({ images }: ZoomParallaxProps) {
 
 const jewelryImages: ParallaxImage[] = [
   { src: "/images/zoom-sapphire-ring.jpg", alt: "Royal blue sapphire and diamond halo ring" },
-  { src: "/images/products/earrings-amethyst-and-zirconia-earrings.jpg", alt: "Amethyst and zirconia halo stud earrings" },
+  { src: "/images/products/earrings-lab-ruby-and-zirconia-earrings-5.jpg", alt: "Lab ruby and zirconia earrings" },
   { src: "/images/zoom-emerald-necklace.jpg", alt: "Emerald and diamond halo pendant necklace" },
   { src: "/images/61af06cc-84d0-4031-a0ed-76fc43b1c1e1.png", alt: "Ruby tennis chain necklace" },
   { src: "/images/249083d2-c49c-4c06-a125-376284d90c42.png", alt: "Sapphire earrings" },
