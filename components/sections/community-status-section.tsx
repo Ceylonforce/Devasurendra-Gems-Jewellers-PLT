@@ -22,7 +22,7 @@ const items: OrbitItem[] = [
   { kind: 'pill', ring: 'inner', angle: 116.6, icon: <Sparkles size={13} strokeWidth={2} />, label: 'Made with care' },
   { kind: 'avatar', ring: 'inner', angle: 90, src: '/images/5b3bdb95-fac7-4d22-aa97-98b5d547b2db.png', alt: 'Pear-cut diamond halo solitaire ring', color: '#141414', size: 54 },
   { kind: 'card', ring: 'inner', angle: 63.3, src: '/images/zoom-sapphire-ring.jpg', alt: 'Royal blue sapphire and white gold diamond ring' },
-  { kind: 'avatar', ring: 'inner', angle: 41.8, src: '/images/7638f650-8586-4403-8c13-141921a04f9d.png', alt: 'Handcrafted gold and diamond cuff bangle', color: '#141414', size: 54 },
+  { kind: 'avatar', ring: 'inner', angle: 41.8, src: '/images/products/ruby-and-white-topaz-basket-weave-ring.png', alt: 'Ruby and white topaz basket-weave ring', color: '#141414', size: 54 },
 ]
 
 const stats: OrbitStat[] = [

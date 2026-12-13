@@ -38,7 +38,7 @@ const fallbackTestimonials: TestimonialItem[] = [
   { name: "Maya de Silva", profession: "Verified customer", description: "A trusted jeweller for our family across generations. Every piece feels timeless, personal, and beautifully made.", avatar: "/images/dd1b32a8-3722-4ea2-8808-10d53532809d.png" },
   { name: "Nimal Jayasinghe", profession: "Collector", description: "The DGJ team helped us find a rare stone that became the centrepiece of our collection.", avatar: "/images/61af06cc-84d0-4031-a0ed-76fc43b1c1e1.png" },
   { name: "Ishara Silva", profession: "Verified customer", description: "Every detail, from the consultation to the final presentation, felt thoughtful and truly personal.", avatar: "/images/249083d2-c49c-4c06-a125-376284d90c42.png" },
-  { name: "Kavindu Perera", profession: "DGJ client", description: "A beautiful piece, honest advice, and service we can trust. DGJ is now our family jeweller.", avatar: "/images/7638f650-8586-4403-8c13-141921a04f9d.png" },
+  { name: "Kavindu Perera", profession: "DGJ client", description: "A beautiful piece, honest advice, and service we can trust. DGJ is now our family jeweller.", avatar: "/images/products/ruby-and-white-topaz-basket-weave-ring.png" },
 ]
 
 function GoogleMark() {
