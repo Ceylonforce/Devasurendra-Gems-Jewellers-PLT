@@ -49,11 +49,13 @@ export function HeroSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [scrollProgress, setScrollProgress] = useState(0);
-  const [isMobile, setIsMobile] = useState(false);
+  const [viewport, setViewport] = useState<"pending" | "mobile" | "desktop">("pending");
+  const isMobile = viewport === "mobile";
+  const isViewportReady = viewport !== "pending";
 
   useEffect(() => {
     const media = window.matchMedia("(max-width: 767px)");
-    const update = () => setIsMobile(media.matches);
+    const update = () => setViewport(media.matches ? "mobile" : "desktop");
     update();
     media.addEventListener("change", update);
     return () => media.removeEventListener("change", update);
@@ -129,14 +131,14 @@ export function HeroSection() {
 
   useEffect(() => {
     const video = videoRef.current;
-    if (!video) return;
+    if (!video || !isViewportReady) return;
 
     if (isVideoHidden) {
       video.pause();
     } else if (video.paused) {
       video.play().catch(() => { });
     }
-  }, [isVideoHidden]);
+  }, [isVideoHidden, isViewportReady, viewport]);
 
   return (
     <section ref={sectionRef} className="relative bg-background">
@@ -153,8 +155,9 @@ export function HeroSection() {
               }}
             >
               <video
+                key={viewport}
                 ref={videoRef}
-                src="/images/hero-mono.mp4"
+                data-hero-video="true"
                 poster="/images/hero-poster.jpg"
                 aria-label="Modern DGJ jewellery collection with gemstone details"
                 autoPlay
@@ -164,7 +167,21 @@ export function HeroSection() {
                 preload="auto"
                 className="absolute inset-0 h-full w-full object-cover will-change-transform"
                 style={{ transform: `scale(${mobileVideoScale})` }}
-              />
+              >
+                {isViewportReady && (
+                  <>
+                    <source
+                      src="/images/hero-mono-mobile.av1.mp4?v=3"
+                      type='video/mp4; codecs="av01.0.05M.08.0.111.01.01.01.0"'
+                    />
+                    <source
+                      src="/images/hero-mono-mobile.mp4?v=3"
+                      type='video/mp4; codecs="avc1.4d401f"'
+                    />
+                    <source src="/images/hero-mono-mobile.mp4?v=3" type="video/mp4" />
+                  </>
+                )}
+              </video>
               <div
                 className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center px-4"
                 style={{ opacity: textOpacity }}
@@ -281,8 +298,9 @@ export function HeroSection() {
                 }}
               >
                 <video
+                  key={viewport}
                   ref={videoRef}
-                  src="/images/hero-mono.mp4"
+                  data-hero-video="true"
                   poster="/images/hero-poster.jpg"
                   aria-label="Modern DGJ jewellery collection with gemstone details"
                   autoPlay
@@ -295,7 +313,25 @@ export function HeroSection() {
                     opacity: isVideoHidden ? 0 : 1,
                     visibility: isVideoHidden ? "hidden" : "visible",
                   }}
-                />
+                >
+                  {isViewportReady && (
+                    <>
+                      <source
+                        src="/images/hero-mono.av1.mp4?v=3"
+                        type='video/mp4; codecs="av01.0.08M.08.0.111.01.01.01.0"'
+                      />
+                      <source
+                        src="/images/hero-mono.vp9.webm?v=3"
+                        type='video/webm; codecs="vp9"'
+                      />
+                      <source
+                        src="/images/hero-mono.mp4?v=3"
+                        type='video/mp4; codecs="avc1.640028"'
+                      />
+                      <source src="/images/hero-mono.mp4?v=3" type="video/mp4" />
+                    </>
+                  )}
+                </video>
                 <Image
                   src="/images/hero-side-0.png"
                   alt="Modern DGJ jewellery collection with gemstone details"

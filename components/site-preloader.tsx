@@ -93,16 +93,19 @@ export function SitePreloader() {
       }
     })();
 
-    // 2. Critical hero video (/images/hero-mono.mp4)
+    // 2. Critical hero video (multi-codec <video data-hero-video="true">)
     let videoCleanup: (() => void) | null = null;
     const videoPromise = new Promise<void>((resolve) => {
       let settled = false;
       let videoTimeoutId = 0;
+      let bindRaf = 0;
+      let bindAttempts = 0;
 
       const done = () => {
         if (settled) return;
         settled = true;
         window.clearTimeout(videoTimeoutId);
+        if (bindRaf) window.cancelAnimationFrame(bindRaf);
         videoCleanup?.();
         videoCleanup = null;
         if (!cancelled) {
@@ -112,62 +115,82 @@ export function SitePreloader() {
         resolve();
       };
 
+      const getBufferedAhead = (video: HTMLVideoElement): number => {
+        try {
+          const current = video.currentTime || 0;
+          for (let i = 0; i < video.buffered.length; i += 1) {
+            const start = video.buffered.start(i);
+            const end = video.buffered.end(i);
+            if (current >= start - 0.1 && current <= end) {
+              return end - current;
+            }
+          }
+          return video.buffered.length > 0 ? video.buffered.end(0) : 0;
+        } catch {
+          return 0;
+        }
+      };
+
       const bindToVideo = () => {
         if (cancelled || settled) return;
-        const existingVideo = document.querySelector<HTMLVideoElement>('video[src*="hero-mono.mp4"]');
-        const videoEl = existingVideo ?? document.createElement("video");
-        if (!existingVideo) {
-          videoEl.preload = "auto";
-          videoEl.muted = true;
-          videoEl.playsInline = true;
-          videoEl.src = "/images/hero-mono.mp4";
+        const videoEl = document.querySelector<HTMLVideoElement>('video[data-hero-video="true"]');
+        const hasSources = Boolean(videoEl && videoEl.querySelectorAll("source").length > 0);
+
+        if (!videoEl || !hasSources) {
+          bindAttempts += 1;
+          if (bindAttempts >= 20) {
+            done();
+            return;
+          }
+          bindRaf = window.requestAnimationFrame(bindToVideo);
+          return;
         }
 
-        if (videoEl.readyState >= 3) {
+        const hasSmoothBuffer = () =>
+          videoEl.readyState >= 4 ||
+          (videoEl.readyState >= 3 && getBufferedAhead(videoEl) >= 3.5);
+
+        if (hasSmoothBuffer()) {
           done();
           return;
         }
 
         const onProgress = () => {
           if (cancelled || settled) return;
-          try {
-            if (videoEl.buffered.length > 0 && videoEl.duration > 0) {
-              const bufferedFrac = Math.min(0.92, videoEl.buffered.end(0) / Math.min(videoEl.duration, 4));
-              progress.video = Math.max(progress.video, bufferedFrac);
-              syncTarget();
-            } else if (videoEl.readyState >= 2) {
-              progress.video = Math.max(progress.video, 0.75);
-              syncTarget();
-            }
-          } catch {
-            // Ignore buffered read errors
+          if (hasSmoothBuffer()) {
+            done();
+            return;
+          }
+          const ahead = getBufferedAhead(videoEl);
+          if (ahead > 0) {
+            progress.video = Math.max(progress.video, Math.min(0.92, ahead / 3.5));
+            syncTarget();
+          } else if (videoEl.readyState >= 2) {
+            progress.video = Math.max(progress.video, 0.5);
+            syncTarget();
           }
         };
 
-        const onCanPlay = () => done();
+        const onCanPlayThrough = () => done();
         const onError = () => done();
 
         const cleanup = () => {
           videoEl.removeEventListener("progress", onProgress);
           videoEl.removeEventListener("loadeddata", onProgress);
-          videoEl.removeEventListener("canplay", onCanPlay);
-          videoEl.removeEventListener("canplaythrough", onCanPlay);
+          videoEl.removeEventListener("canplay", onProgress);
+          videoEl.removeEventListener("canplaythrough", onCanPlayThrough);
           videoEl.removeEventListener("error", onError);
         };
         videoCleanup = cleanup;
 
         videoEl.addEventListener("progress", onProgress);
         videoEl.addEventListener("loadeddata", onProgress);
-        videoEl.addEventListener("canplay", onCanPlay);
-        videoEl.addEventListener("canplaythrough", onCanPlay);
+        videoEl.addEventListener("canplay", onProgress);
+        videoEl.addEventListener("canplaythrough", onCanPlayThrough);
         videoEl.addEventListener("error", onError);
-
-        if (!existingVideo) {
-          videoEl.load();
-        }
       };
 
-      const bindRaf = window.requestAnimationFrame(bindToVideo);
+      bindRaf = window.requestAnimationFrame(bindToVideo);
       videoCleanup = () => window.cancelAnimationFrame(bindRaf);
 
       videoTimeoutId = window.setTimeout(done, 4500);
@@ -274,7 +297,7 @@ export function SitePreloader() {
         const isReduced = reducedMotionRef.current;
         revealTimer = window.setTimeout(() => {
           if (cancelled) return;
-          const heroVideo = document.querySelector<HTMLVideoElement>('video[src*="hero-mono.mp4"]');
+          const heroVideo = document.querySelector<HTMLVideoElement>('video[data-hero-video="true"]');
           if (heroVideo && heroVideo.paused) {
             heroVideo.play().catch(() => {});
           }
