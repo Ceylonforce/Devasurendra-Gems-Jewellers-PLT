@@ -13,6 +13,8 @@ type MenuItem = {
 
 const defaultItems: MenuItem[] = [
   { label: "Collection", target: "/products" },
+  { label: "Services", target: "/services" },
+  { label: "Updates", target: "/updates" },
   { label: "Gallery", target: "/gallery" },
   { label: "Our story", target: "/our-story" },
   { label: "About", target: "#about" },
@@ -135,7 +137,7 @@ export default function LiquidMorphFloatingMenu({ items = defaultItems }: { item
       <motion.div
         className="relative flex flex-col overflow-hidden"
         onClick={() => !isOpen && setIsOpen(true)}
-        animate={{ width: isOpen ? 340 : 220, height: isOpen ? 336 : 56, borderRadius: isOpen ? 28 : 72 }}
+        animate={{ width: isOpen ? 340 : 220, height: isOpen ? Math.max(336, 120 + items.length * 48) : 56, borderRadius: isOpen ? 28 : 72 }}
         whileHover={isOpen ? undefined : { scale: 1.03 }}
         transition={{ duration: 0.25, ease, height: { duration: isOpen ? 0.25 : 0.16 } }}
         style={{ fontFamily: "'Inter', sans-serif", letterSpacing: "-0.02em", cursor: isOpen ? "default" : "pointer" }}
@@ -152,7 +154,7 @@ export default function LiquidMorphFloatingMenu({ items = defaultItems }: { item
           animate={{ bottom: isOpen ? "-20%" : "-200%" }}
           transition={{ duration: 0.25, ease }}
         />
-        <div className="relative z-10 flex flex-1 flex-col items-center justify-center gap-4 overflow-hidden px-4" style={{ pointerEvents: isOpen ? "auto" : "none", opacity: isOpen ? 1 : 0 }}>
+        <div className="relative z-10 flex flex-1 flex-col items-center justify-center gap-3.5 overflow-hidden px-4" style={{ pointerEvents: isOpen ? "auto" : "none", opacity: isOpen ? 1 : 0 }}>
           {items.map((item, index) => <MenuButton key={item.target} item={item} isOpen={isOpen} index={index} onNavigate={navigate} />)}
         </div>
         <motion.div

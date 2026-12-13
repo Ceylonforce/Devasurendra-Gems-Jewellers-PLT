@@ -2,6 +2,15 @@
 
 import { useEffect, useState } from "react"
 import { Clock, ExternalLink, MapPin, Navigation, Phone, Star } from "lucide-react"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog"
+import { WhatsAppFeedbackForm, WhatsAppIcon } from "@/components/whatsapp-feedback"
 
 type TestimonialItem = {
   name: string
@@ -144,6 +153,29 @@ export default function FUITestimonialWithSlide() {
                     <span>Read Google Reviews</span>
                     <ExternalLink className="size-3.5" />
                   </a>
+
+                  <Dialog>
+                    <DialogTrigger asChild>
+                      <button
+                        type="button"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-foreground px-4 py-2 text-xs font-medium text-background transition-opacity hover:opacity-90 sm:text-sm"
+                      >
+                        <WhatsAppIcon className="size-3.5" />
+                        <span>Send Feedback via WhatsApp</span>
+                      </button>
+                    </DialogTrigger>
+                    <DialogContent className="rounded-2xl border-foreground/15 bg-background text-foreground sm:max-w-lg">
+                      <DialogHeader>
+                        <DialogTitle className="text-lg font-medium tracking-tight">
+                          Share Your Feedback
+                        </DialogTitle>
+                        <DialogDescription className="text-xs text-foreground/60 sm:text-sm">
+                          Send your review or experience directly to our Galle Fort team via WhatsApp.
+                        </DialogDescription>
+                      </DialogHeader>
+                      <WhatsAppFeedbackForm compact />
+                    </DialogContent>
+                  </Dialog>
                 </div>
               </div>
 

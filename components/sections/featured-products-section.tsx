@@ -5,6 +5,11 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, ChevronDown, Heart, Minus, Plus, Search, ShoppingBag, SlidersHorizontal, X } from "lucide-react";
 import { useCart } from "@/lib/cart-context";
+import {
+  buildGemstoneFilterGroups,
+  getDisplayGemLabel,
+  matchesGemstoneFilter,
+} from "@/lib/gemstone-filters";
 import { buildSingleProductWhatsAppUrl } from "@/lib/whatsapp";
 import { RingSizeSelector, getDefaultRingSize } from "@/components/ring-size-selector";
 import { MetalSelector } from "@/components/metal-selector";
@@ -28,7 +33,6 @@ export type Product = {
 const initialProducts: Product[] = initialProductsData as Product[];
 
 const baseCategories = ["All", "Rings", "Necklaces", "Earrings", "Bracelets", "Loose Gemstones", "Bridal Sets"];
-const baseGems = ["All", "Sapphire", "Ruby", "Emerald", "Diamond", "Moonstone", "Topaz"];
 
 const DEFAULT_FEATURED_IDS = ["637", "1046", "639", "623", "645", "1051", "672", "1050"];
 
@@ -97,11 +101,10 @@ export function FeaturedProductsSection() {
     return combined;
   }, [products]);
 
-  const dynamicGems = useMemo(() => {
-    const custom = products.map((p) => p.gem).filter(Boolean);
-    const combined = Array.from(new Set([...baseGems, ...custom]));
-    return combined;
-  }, [products]);
+  const { sapphireOptions, otherGems } = useMemo(
+    () => buildGemstoneFilterGroups(products),
+    [products]
+  );
 
   const dynamicMetals = useMemo(() => buildMetalFilterOptions(products), [products]);
 
@@ -125,7 +128,7 @@ export function FeaturedProductsSection() {
     const filtered = products.filter(
       (p) =>
         (category === "All" || p.category === category) &&
-        (gem === "All" || p.gem === gem) &&
+        matchesGemstoneFilter(p, gem) &&
         matchesMetalFilter(p.metal, metal, "")
     );
     const sorted = [...filtered].sort((a, b) =>
@@ -223,22 +226,72 @@ export function FeaturedProductsSection() {
                 ))}
               </div>
             </div>
-            <div>
-              <p className="mb-3 text-xs font-semibold uppercase tracking-widest">Gemstone</p>
-              <div className="flex flex-wrap gap-2">
-                {dynamicGems.map((item) => (
-                  <button
-                    key={item}
-                    type="button"
-                    onClick={() => setGem(item)}
-                    className={`rounded-full border px-3 py-1.5 text-xs transition-colors ${
-                      gem === item ? "border-foreground bg-foreground text-background" : "border-border hover:border-foreground"
-                    }`}
-                  >
-                    {item}
-                  </button>
-                ))}
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <p className="text-xs font-semibold uppercase tracking-widest">Gemstone</p>
+                <button
+                  type="button"
+                  onClick={() => setGem("All")}
+                  className={`rounded-full border px-3 py-1 text-xs transition-colors ${
+                    gem === "All" ? "border-foreground bg-foreground text-background" : "border-border hover:border-foreground"
+                  }`}
+                >
+                  All
+                </button>
               </div>
+
+              {sapphireOptions.length > 0 && (
+                <div>
+                  <p className="mb-1.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+                    Sapphires
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {sapphireOptions.map((opt) => (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() => setGem(opt.value)}
+                        className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs transition-colors ${
+                          gem === opt.value
+                            ? "border-foreground bg-foreground text-background"
+                            : "border-border hover:border-foreground"
+                        }`}
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="size-2 rounded-full border border-black/15 dark:border-white/25 shrink-0"
+                          style={{ background: opt.swatch }}
+                        />
+                        <span>{opt.label}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {otherGems.length > 0 && (
+                <div>
+                  <p className="mb-1.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+                    Other Gemstones
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {otherGems.map((item) => (
+                      <button
+                        key={item}
+                        type="button"
+                        onClick={() => setGem(item)}
+                        className={`rounded-full border px-3 py-1.5 text-xs transition-colors ${
+                          gem === item
+                            ? "border-foreground bg-foreground text-background"
+                            : "border-border hover:border-foreground"
+                        }`}
+                      >
+                        {item}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
             <div>
               <p className="mb-3 text-xs font-semibold uppercase tracking-widest">Metal</p>
@@ -331,7 +384,7 @@ export function FeaturedProductsSection() {
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-1 sm:gap-3 py-3 sm:py-4">
                 <div className="min-w-0">
                   <p className="mb-0.5 text-[10px] sm:text-xs uppercase tracking-widest text-muted-foreground truncate">
-                    {product.category} {product.gem ? `• ${product.gem}` : ""}
+                    {product.category} {getDisplayGemLabel(product) ? `• ${getDisplayGemLabel(product)}` : ""}
                   </p>
                   <h3 className="text-xs sm:text-sm font-medium text-foreground truncate">{product.name}</h3>
                 </div>
@@ -392,7 +445,7 @@ export function FeaturedProductsSection() {
                   <X size={18} />
                 </button>
                 <p className="mb-2 text-xs uppercase tracking-[0.3em] text-muted-foreground">
-                  {active.category} {active.gem ? `• ${active.gem}` : ""}
+                  {active.category} {getDisplayGemLabel(active) ? `• ${getDisplayGemLabel(active)}` : ""}
                 </p>
                 <h3 className="max-w-xs text-2xl sm:text-3xl font-medium leading-tight text-foreground">{active.name}</h3>
                 <p className="mt-6 text-sm leading-7 text-muted-foreground">{active.description}</p>

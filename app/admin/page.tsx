@@ -23,7 +23,27 @@ type FormData = {
 const emptyForm: FormData = { name: "", category: "Rings", gem: "Sapphire", metal: "18k Gold", price: "", oldPrice: "", image: "", second: "", description: "" };
 
 const categories = ["Rings", "Necklaces", "Earrings", "Bracelets", "Loose Gemstones", "Bridal Sets"];
-const gems = ["Sapphire", "Ruby", "Emerald", "Diamond", "Moonstone", "Topaz", "Amethyst", "Garnet", "Alexandrite"];
+const gems = [
+  "Blue Sapphire",
+  "Yellow Sapphire",
+  "Pink Sapphire",
+  "White Sapphire",
+  "Teal Sapphire",
+  "Green Sapphire",
+  "Padparadscha / Orange Sapphire",
+  "Purple Sapphire",
+  "Multi-Color Sapphire",
+  "Star Sapphire",
+  "Sapphire",
+  "Ruby",
+  "Emerald",
+  "Diamond",
+  "Moonstone",
+  "Topaz",
+  "Amethyst",
+  "Garnet",
+  "Alexandrite",
+];
 const metals = ["18k Gold", "22k Gold", "24k Gold", "Rose Gold", "White Gold", "Platinum", "Silver", "Natural"];
 const PAGE_SIZE = 15;
 

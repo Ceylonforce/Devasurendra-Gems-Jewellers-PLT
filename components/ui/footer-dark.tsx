@@ -51,6 +51,8 @@ const footerLinks: FooterSection[] = [
 	{
 		label: 'Devasurendra',
 		links: [
+			{ title: 'Services', href: '/services' },
+			{ title: 'Updates', href: '/updates' },
 			{ title: 'Our Story', href: '/our-story' },
 			{ title: 'About Us', href: '/#about' },
 		],
