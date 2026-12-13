@@ -18,7 +18,7 @@ const items: OrbitItem[] = [
   { kind: 'pill', ring: 'outer', angle: 67.6, icon: <Sparkles size={13} strokeWidth={2} />, label: 'Hand-finished' },
   { kind: 'avatar', ring: 'outer', angle: 50.9, src: '/images/040e36b1-d16f-474b-a712-a9979e6ab479.png', alt: 'Sculptural gold and black onyx pendant', color: '#141414' },
   { kind: 'pill', ring: 'outer', angle: 35.2, icon: <HeartHandshake size={13} strokeWidth={2} />, label: 'Trusted since 1971' },
-  { kind: 'avatar', ring: 'inner', angle: 137.2, src: '/images/zoom-blue-topaz-hoops.jpg', alt: 'Blue topaz and gold hoop earrings', color: '#141414' },
+  { kind: 'avatar', ring: 'inner', angle: 137.2, src: '/images/zoom-diamond-bracelet.jpg', alt: '18k gold and brilliant-cut diamond tennis bracelet', color: '#141414' },
   { kind: 'pill', ring: 'inner', angle: 116.6, icon: <Sparkles size={13} strokeWidth={2} />, label: 'Made with care' },
   { kind: 'avatar', ring: 'inner', angle: 90, src: '/images/5b3bdb95-fac7-4d22-aa97-98b5d547b2db.png', alt: 'Pear-cut diamond halo solitaire ring', color: '#141414', size: 54 },
   { kind: 'card', ring: 'inner', angle: 63.3, src: '/images/zoom-sapphire-ring.jpg', alt: 'Royal blue sapphire and white gold diamond ring' },
