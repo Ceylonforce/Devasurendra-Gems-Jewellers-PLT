@@ -2,10 +2,11 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import {
   Plus, Search, Pencil, Trash2, X, Upload, ImagePlus,
   Package, Gem, DollarSign, Tag, ChevronDown, AlertTriangle,
-  Check, Loader2, ChevronLeft, ChevronRight,
+  Check, Loader2, ChevronLeft, ChevronRight, Camera, ArrowRight,
 } from "lucide-react";
 
 /* ─────────────── Types ─────────────── */
@@ -50,6 +51,7 @@ const PAGE_SIZE = 15;
 /* ─────────────── Component ─────────────── */
 export default function AdminDashboard() {
   const [products, setProducts] = useState<Product[]>([]);
+  const [updatesCount, setUpdatesCount] = useState<number>(0);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [filterCat, setFilterCat] = useState("All");
@@ -90,7 +92,17 @@ export default function AdminDashboard() {
     }
   }, [showToast]);
 
-  useEffect(() => { fetchProducts(); }, [fetchProducts]);
+  useEffect(() => {
+    fetchProducts();
+    fetch("/api/updates")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (Array.isArray(data?.updates)) {
+          setUpdatesCount(data.updates.length);
+        }
+      })
+      .catch(() => {});
+  }, [fetchProducts]);
 
   /* ─── Filtered products ─── */
   const filtered = useMemo(() => {
@@ -237,17 +249,26 @@ export default function AdminDashboard() {
           <h1 className="text-2xl font-medium tracking-tight text-[#0a0a0a]">Dashboard</h1>
           <p className="text-sm text-[#737373] mt-1">Manage your jewelry collection</p>
         </div>
-        <button
-          onClick={openAdd}
-          className="inline-flex items-center gap-2 rounded-lg bg-[#0a0a0a] px-5 py-2.5 text-sm font-medium text-white transition-all hover:bg-[#1a1a1a] hover:scale-[1.02]"
-        >
-          <Plus size={16} />
-          Add New Piece
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Link
+            href="/admin/updates"
+            className="inline-flex items-center gap-2 rounded-lg border border-[#0a0a0a] bg-white px-4 py-2.5 text-sm font-medium text-[#0a0a0a] transition-all hover:bg-[#fafafa]"
+          >
+            <Camera size={16} />
+            Manage Updates
+          </Link>
+          <button
+            onClick={openAdd}
+            className="inline-flex items-center gap-2 rounded-lg bg-[#0a0a0a] px-5 py-2.5 text-sm font-medium text-white transition-all hover:bg-[#1a1a1a] hover:scale-[1.02]"
+          >
+            <Plus size={16} />
+            Add New Piece
+          </button>
+        </div>
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
         <div className="rounded-xl border border-[#e5e5e5] bg-white p-5">
           <div className="flex items-center gap-3 mb-3">
             <div className="w-9 h-9 rounded-lg bg-[#f5f5f5] flex items-center justify-center">
@@ -277,6 +298,22 @@ export default function AdminDashboard() {
             Rs. {totalValue.toLocaleString("en-IN")}
           </p>
         </div>
+        <Link
+          href="/admin/updates"
+          className="group rounded-xl border border-[#e5e5e5] bg-white p-5 transition-all hover:border-[#0a0a0a]"
+        >
+          <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-lg bg-[#f5f5f5] flex items-center justify-center group-hover:bg-[#0a0a0a] group-hover:text-white transition-colors">
+                <Camera size={16} className="text-[#737373] group-hover:text-white transition-colors" />
+              </div>
+              <p className="text-xs uppercase tracking-widest text-[#737373]">Updates</p>
+            </div>
+            <ArrowRight size={15} className="text-[#a3a3a3] group-hover:text-[#0a0a0a] group-hover:translate-x-0.5 transition-all" />
+          </div>
+          <p className="text-3xl font-medium text-[#0a0a0a]">{updatesCount}</p>
+          <p className="text-xs text-[#737373] mt-1">Add &amp; curate /updates moments</p>
+        </Link>
       </div>
 
       {/* Search & Filter Bar */}

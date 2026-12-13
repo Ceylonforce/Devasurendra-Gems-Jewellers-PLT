@@ -134,28 +134,52 @@ export default function AdminUpdatesPage() {
     }
   };
 
-  const handleFormSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const persistUpdates = async (nextUpdates: UpdatePost[], successMessage: string) => {
+    setSaving(true);
+    try {
+      const res = await fetch("/api/updates", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ updates: nextUpdates }),
+      });
+      const data = await res.json();
+      if (res.ok && Array.isArray(data?.updates)) {
+        setUpdates(data.updates);
+        setSavedUpdates(data.updates);
+        showToast(successMessage);
+        return true;
+      }
+      showToast(data?.error || "Failed to save updates", "error");
+      return false;
+    } catch {
+      showToast("Failed to save updates", "error");
+      return false;
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleFormSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!form.title.trim() || !form.image.trim()) {
       showToast("Title and image are required", "error");
       return;
     }
 
+    let nextUpdates: UpdatePost[];
     if (editingId) {
-      setUpdates((prev) =>
-        prev.map((item) =>
-          item.id === editingId
-            ? {
-                ...item,
-                title: form.title.trim(),
-                caption: form.caption.trim(),
-                category: form.category,
-                image: form.image.trim(),
-                date: form.date.trim() || "Galle Fort",
-                location: form.location.trim() || "Galle Fort",
-              }
-            : item
-        )
+      nextUpdates = updates.map((item) =>
+        item.id === editingId
+          ? {
+              ...item,
+              title: form.title.trim(),
+              caption: form.caption.trim(),
+              category: form.category,
+              image: form.image.trim(),
+              date: form.date.trim() || "Galle Fort",
+              location: form.location.trim() || "Galle Fort",
+            }
+          : item
       );
     } else {
       const newPost: UpdatePost = {
@@ -167,10 +191,15 @@ export default function AdminUpdatesPage() {
         date: form.date.trim() || "Galle Fort",
         location: form.location.trim() || "Galle Fort",
       };
-      setUpdates((prev) => [newPost, ...prev]);
+      nextUpdates = [newPost, ...updates];
     }
 
+    setUpdates(nextUpdates);
     setModalOpen(false);
+    await persistUpdates(
+      nextUpdates,
+      editingId ? "Moment updated & published!" : "Moment added & published!"
+    );
   };
 
   const moveItem = (index: number, direction: -1 | 1) => {
@@ -184,31 +213,14 @@ export default function AdminUpdatesPage() {
     });
   };
 
-  const removeItem = (id: string) => {
-    setUpdates((prev) => prev.filter((item) => item.id !== id));
+  const removeItem = async (id: string) => {
+    const nextUpdates = updates.filter((item) => item.id !== id);
+    setUpdates(nextUpdates);
+    await persistUpdates(nextUpdates, "Moment removed & published!");
   };
 
   const handleSaveChanges = async () => {
-    setSaving(true);
-    try {
-      const res = await fetch("/api/updates", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ updates }),
-      });
-      const data = await res.json();
-      if (res.ok && Array.isArray(data?.updates)) {
-        setUpdates(data.updates);
-        setSavedUpdates(data.updates);
-        showToast("Updates published!");
-      } else {
-        showToast(data?.error || "Failed to save updates", "error");
-      }
-    } catch {
-      showToast("Failed to save updates", "error");
-    } finally {
-      setSaving(false);
-    }
+    await persistUpdates(updates, "Updates published!");
   };
 
   return (
