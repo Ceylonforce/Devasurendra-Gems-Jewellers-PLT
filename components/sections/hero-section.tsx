@@ -158,7 +158,7 @@ export function HeroSection() {
                 key={viewport}
                 ref={videoRef}
                 data-hero-video="true"
-                poster="/images/hero-poster.jpg"
+                poster="/images/hero-poster-mobile.jpg"
                 aria-label="Modern DGJ jewellery collection with gemstone details"
                 autoPlay
                 loop
@@ -171,14 +171,18 @@ export function HeroSection() {
                 {isViewportReady && (
                   <>
                     <source
-                      src="/images/hero-mono-mobile.av1.mp4?v=3"
-                      type='video/mp4; codecs="av01.0.05M.08.0.111.01.01.01.0"'
+                      src="/images/hero-mono-mobile.av1.mp4?v=4"
+                      type='video/mp4; codecs="av01.0.08M.08.0.111.01.01.01.0"'
                     />
                     <source
-                      src="/images/hero-mono-mobile.mp4?v=3"
-                      type='video/mp4; codecs="avc1.4d401f"'
+                      src="/images/hero-mono-mobile.hevc.mp4?v=4"
+                      type='video/mp4; codecs="hvc1.1.6.L120.B0"'
                     />
-                    <source src="/images/hero-mono-mobile.mp4?v=3" type="video/mp4" />
+                    <source
+                      src="/images/hero-mono-mobile.mp4?v=4"
+                      type='video/mp4; codecs="avc1.640028"'
+                    />
+                    <source src="/images/hero-mono-mobile.mp4?v=4" type="video/mp4" />
                   </>
                 )}
               </video>
