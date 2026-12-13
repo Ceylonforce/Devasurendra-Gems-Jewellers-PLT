@@ -81,7 +81,7 @@ const jewelryImages: ParallaxImage[] = [
   { src: "/images/zoom-sapphire-ring.jpg", alt: "Royal blue sapphire and diamond halo ring" },
   { src: "/images/products/earrings-amethyst-and-zirconia-earrings.jpg", alt: "Amethyst and zirconia halo stud earrings" },
   { src: "/images/zoom-emerald-necklace.jpg", alt: "Emerald and diamond halo pendant necklace" },
-  { src: "/images/61af06cc-84d0-4031-a0ed-76fc43b1c1e1.png", alt: "Ruby pendant" },
+  { src: "/images/61af06cc-84d0-4031-a0ed-76fc43b1c1e1.png", alt: "Ruby tennis chain necklace" },
   { src: "/images/249083d2-c49c-4c06-a125-376284d90c42.png", alt: "Sapphire earrings" },
   { src: "/images/7638f650-8586-4403-8c13-141921a04f9d.png", alt: "Gold jewellery set" },
   { src: "/images/5b3bdb95-fac7-4d22-aa97-98b5d547b2db.png", alt: "Pearl jewellery collection" },

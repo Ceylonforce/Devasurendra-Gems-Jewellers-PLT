@@ -32,6 +32,18 @@ import initialProductsData from "@/data/products.json";
 
 const fallbackProducts: Product[] = initialProductsData as Product[];
 
+function isPriorityBlueSapphireOrRuby(product: Product): boolean {
+  const name = (product.name || "").toLowerCase();
+  const desc = (product.description || "").toLowerCase();
+  const gem = (product.gem || "").toLowerCase();
+  const isBlueSapphire =
+    name.includes("blue sapphire") ||
+    desc.includes("blue sapphire") ||
+    (gem === "sapphire" && name.includes("blue"));
+  const isRuby = gem === "ruby" || name.includes("ruby");
+  return isBlueSapphire || isRuby;
+}
+
 export default function ProductsPage() {
   const [products, setProducts] = useState<Product[]>(fallbackProducts);
   const [loading, setLoading] = useState(true);
@@ -135,7 +147,10 @@ export default function ProductsPage() {
       if (sort === "Newest") {
         return new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime();
       }
-      return 0; // "Featured"
+      // "Featured": prioritize Blue Sapphire and Ruby pieces at the top
+      const aPriority = isPriorityBlueSapphireOrRuby(a) ? 0 : 1;
+      const bPriority = isPriorityBlueSapphireOrRuby(b) ? 0 : 1;
+      return aPriority - bPriority;
     });
   }, [products, search, category, gem, metal, sort]);
 
