@@ -10,6 +10,7 @@ export interface CartItem {
   category: string;
   gem?: string;
   metal: string;
+  ringSize?: string;
   price: number; // Base price in LKR
   image: string;
   description?: string;
@@ -31,7 +32,7 @@ interface CartContextType {
     price: number;
     image: string;
     description?: string;
-  }, quantity?: number, selectedMetal?: string) => void;
+  }, quantity?: number, selectedMetal?: string, ringSize?: string) => void;
   removeFromCart: (itemId: string) => void;
   updateQuantity: (itemId: string, deltaOrQuantity: number, isAbsolute?: boolean) => void;
   clearCart: () => void;
@@ -83,11 +84,12 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       description?: string;
     },
     quantity = 1,
-    selectedMetal?: string
+    selectedMetal?: string,
+    ringSize?: string
   ) => {
     const metal = selectedMetal || product.metal || "Standard";
     const strId = String(product.id);
-    const cartItemId = `${strId}-${metal}`;
+    const cartItemId = ringSize ? `${strId}-${metal}-${ringSize}` : `${strId}-${metal}`;
 
     setItems((currentItems) => {
       const existingIndex = currentItems.findIndex((item) => item.id === cartItemId);
@@ -106,6 +108,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
           category: product.category || "Jewellery",
           gem: product.gem,
           metal,
+          ...(ringSize ? { ringSize } : {}),
           price: product.price,
           image: product.image,
           description: product.description || "",

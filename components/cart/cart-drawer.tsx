@@ -132,6 +132,9 @@ export function CartDrawer() {
                       {item.metal && (
                         <p className="text-[10px] sm:text-[11px] text-muted-foreground mt-0.5">Metal: {item.metal}</p>
                       )}
+                      {item.ringSize && (
+                        <p className="text-[10px] sm:text-[11px] text-muted-foreground mt-0.5">Ring Size: {item.ringSize}</p>
+                      )}
                     </div>
                     <button
                       type="button"

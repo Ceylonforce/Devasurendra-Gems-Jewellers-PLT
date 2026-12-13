@@ -22,6 +22,8 @@ import {
 import AnimatedThemeToggler from "@/components/ui/animated-theme-toggler";
 import { FooterSection } from "@/components/sections/footer-section";
 import { useCart } from "@/lib/cart-context";
+import { RingSizeSelector, getDefaultRingSize } from "@/components/ring-size-selector";
+import { isRingCategory } from "@/lib/ring-sizes";
 import type { Product } from "@/lib/products";
 import { buildSingleProductWhatsAppUrl } from "@/lib/whatsapp";
 import initialProductsData from "@/data/products.json";
@@ -44,6 +46,7 @@ export default function ProductsPage() {
   const [activeProduct, setActiveProduct] = useState<Product | null>(null);
   const [modalQuantity, setModalQuantity] = useState(1);
   const [modalMetal, setModalMetal] = useState("");
+  const [modalRingSize, setModalRingSize] = useState("");
   const [wishlist, setWishlist] = useState<string[]>([]);
   const [visibleCount, setVisibleCount] = useState(12);
 
@@ -74,6 +77,7 @@ export default function ProductsPage() {
   useEffect(() => {
     if (activeProduct) {
       setModalMetal(activeProduct.metal || "18k Gold");
+      setModalRingSize(isRingCategory(activeProduct.category) ? getDefaultRingSize() : "");
       setModalQuantity(1);
       document.body.style.overflow = "hidden";
     } else {
@@ -722,6 +726,10 @@ export default function ProductsPage() {
                   </div>
                 </div>
 
+                {isRingCategory(activeProduct.category) && (
+                  <RingSizeSelector value={modalRingSize} onChange={setModalRingSize} />
+                )}
+
                 <div className="mt-7 flex items-center justify-between">
                   <span className="text-xs uppercase tracking-widest text-muted-foreground">Quantity</span>
                   <div className="flex items-center gap-5 rounded-full border border-border px-3 py-1.5">
@@ -748,7 +756,12 @@ export default function ProductsPage() {
                 <button
                   type="button"
                   onClick={() => {
-                    addToCart(activeProduct, modalQuantity, modalMetal);
+                    addToCart(
+                      activeProduct,
+                      modalQuantity,
+                      modalMetal,
+                      isRingCategory(activeProduct.category) ? modalRingSize : undefined
+                    );
                     setActiveProduct(null);
                   }}
                   className="flex w-full items-center justify-center gap-2 rounded-full bg-foreground py-4 text-sm font-semibold uppercase tracking-wider text-background transition-transform hover:scale-[1.02]"
@@ -765,6 +778,7 @@ export default function ProductsPage() {
                         category: activeProduct.category,
                         gem: activeProduct.gem,
                         metal: modalMetal,
+                        ringSize: isRingCategory(activeProduct.category) ? modalRingSize : undefined,
                         description: activeProduct.description,
                         quantity: modalQuantity,
                       }),

@@ -6,6 +6,8 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, ChevronDown, Heart, Minus, Plus, Search, ShoppingBag, SlidersHorizontal, X } from "lucide-react";
 import { useCart } from "@/lib/cart-context";
 import { buildSingleProductWhatsAppUrl } from "@/lib/whatsapp";
+import { RingSizeSelector, getDefaultRingSize } from "@/components/ring-size-selector";
+import { isRingCategory } from "@/lib/ring-sizes";
 import initialProductsData from "@/data/products.json";
 
 export type Product = {
@@ -40,6 +42,7 @@ export function FeaturedProductsSection() {
   const [active, setActive] = useState<Product | null>(null);
   const [quantity, setQuantity] = useState(1);
   const [selectedMetal, setSelectedMetal] = useState<string>("");
+  const [selectedRingSize, setSelectedRingSize] = useState<string>("");
   const [wishlist, setWishlist] = useState<(string | number)[]>([]);
 
   const { addToCart } = useCart();
@@ -81,6 +84,7 @@ export function FeaturedProductsSection() {
   useEffect(() => {
     if (active) {
       setSelectedMetal(active.metal || "18k Gold");
+      setSelectedRingSize(isRingCategory(active.category) ? getDefaultRingSize() : "");
       setQuantity(1);
     }
   }, [active]);
@@ -142,7 +146,12 @@ export function FeaturedProductsSection() {
 
   const handleModalAddToCart = () => {
     if (!active) return;
-    addToCart(active, quantity, selectedMetal);
+    addToCart(
+      active,
+      quantity,
+      selectedMetal,
+      isRingCategory(active.category) ? selectedRingSize : undefined
+    );
     setActive(null);
   };
 
@@ -415,6 +424,10 @@ export function FeaturedProductsSection() {
                   </div>
                 </div>
 
+                {isRingCategory(active.category) && (
+                  <RingSizeSelector value={selectedRingSize} onChange={setSelectedRingSize} />
+                )}
+
                 <div className="mt-7 flex items-center justify-between">
                   <span className="text-xs uppercase tracking-widest text-muted-foreground">Quantity</span>
                   <div className="flex items-center gap-5 rounded-full border border-border px-3 py-1.5">
@@ -455,6 +468,7 @@ export function FeaturedProductsSection() {
                         category: active.category,
                         gem: active.gem,
                         metal: selectedMetal,
+                        ringSize: isRingCategory(active.category) ? selectedRingSize : undefined,
                         description: active.description,
                         quantity,
                       }),

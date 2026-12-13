@@ -39,6 +39,7 @@ export interface SingleProductWhatsAppParams {
   category?: string;
   gem?: string;
   metal?: string;
+  ringSize?: string;
   description?: string;
   quantity: number;
   origin?: string;
@@ -61,6 +62,7 @@ export function buildSingleProductWhatsAppUrl(
     `🆔 Product ID: #${params.id}`,
     categoryLine,
     ...(params.metal ? [`🪙 Metal: ${params.metal}`] : []),
+    ...(params.ringSize ? [`💍 Ring Size: ${params.ringSize}`] : []),
     `🔢 Quantity: ${params.quantity}`,
     `🔗 Product Link: ${productUrl}`,
     ...(params.description ? [`📝 Details: ${params.description}`] : []),
@@ -79,6 +81,7 @@ export interface CartWhatsAppItem {
   category: string;
   gem?: string;
   metal: string;
+  ringSize?: string;
   description?: string;
   quantity: number;
 }
@@ -95,6 +98,7 @@ export function buildCartWhatsAppUrl(
         `[${idx + 1}] ${item.name} (ID: #${pid})`,
         `   • Category: ${item.category}${item.gem ? ` (${item.gem})` : ""}`,
         `   • Metal: ${item.metal}`,
+        ...(item.ringSize ? [`   • Ring Size: ${item.ringSize}`] : []),
         `   • Quantity: ${item.quantity}`,
         `   • Link: ${url}`,
         ...(item.description ? [`   • Details: ${item.description}`] : []),
