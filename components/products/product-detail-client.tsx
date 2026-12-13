@@ -15,6 +15,7 @@ import {
 import AnimatedThemeToggler from "@/components/ui/animated-theme-toggler";
 import { FooterSection } from "@/components/sections/footer-section";
 import { useCart } from "@/lib/cart-context";
+import { MetalSelector } from "@/components/metal-selector";
 import type { Product } from "@/lib/products";
 import { buildSingleProductWhatsAppUrl, getProductUrl } from "@/lib/whatsapp";
 
@@ -30,16 +31,6 @@ export function ProductDetailClient({ product }: { product: Product }) {
 
   const galleryImages = [product.image, product.second].filter(
     (img, idx, arr): img is string => Boolean(img) && arr.indexOf(img) === idx
-  );
-
-  const metalOptions = [
-    product.metal,
-    "Rose Gold",
-    "White Gold",
-    "Platinum",
-    "Silver",
-  ].filter(
-    (m, idx, arr): m is string => Boolean(m) && arr.indexOf(m) === idx
   );
 
   const handleCopyLink = async () => {
@@ -194,30 +185,11 @@ export function ProductDetailClient({ product }: { product: Product }) {
                 </p>
               )}
 
-              <div className="mt-8">
-                <p className="mb-3 text-xs uppercase tracking-widest text-muted-foreground">
-                  Metal / Colour
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {metalOptions.map((m) => {
-                    const isSelected = selectedMetal === m;
-                    return (
-                      <button
-                        key={m}
-                        type="button"
-                        onClick={() => setSelectedMetal(m)}
-                        className={`rounded-full border px-4 py-2 text-xs transition-colors ${
-                          isSelected
-                            ? "border-foreground bg-foreground text-background font-medium"
-                            : "border-border text-foreground hover:border-foreground"
-                        }`}
-                      >
-                        {m}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
+              <MetalSelector
+                defaultMetal={product.metal}
+                value={selectedMetal}
+                onChange={setSelectedMetal}
+              />
 
               <div className="mt-7 flex items-center justify-between">
                 <span className="text-xs uppercase tracking-widest text-muted-foreground">

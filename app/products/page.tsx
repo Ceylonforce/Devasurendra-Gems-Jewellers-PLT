@@ -23,7 +23,9 @@ import AnimatedThemeToggler from "@/components/ui/animated-theme-toggler";
 import { FooterSection } from "@/components/sections/footer-section";
 import { useCart } from "@/lib/cart-context";
 import { RingSizeSelector, getDefaultRingSize } from "@/components/ring-size-selector";
+import { MetalSelector } from "@/components/metal-selector";
 import { isRingCategory } from "@/lib/ring-sizes";
+import { buildMetalFilterOptions, matchesMetalFilter } from "@/lib/metal-filters";
 import type { Product } from "@/lib/products";
 import { buildSingleProductWhatsAppUrl } from "@/lib/whatsapp";
 import initialProductsData from "@/data/products.json";
@@ -99,10 +101,7 @@ export default function ProductsPage() {
     return ["All", ...list];
   }, [products]);
 
-  const metals = useMemo(() => {
-    const list = Array.from(new Set(products.map((p) => p.metal).filter(Boolean)));
-    return ["All", ...list];
-  }, [products]);
+  const metals = useMemo(() => buildMetalFilterOptions(products), [products]);
 
   // Combined Multi-Filter & Search & Sort Logic
   const filteredProducts = useMemo(() => {
@@ -127,7 +126,7 @@ export default function ProductsPage() {
       if (gem !== "All" && p.gem !== gem) return false;
 
       // Metal filter
-      if (metal !== "All" && p.metal !== metal) return false;
+      if (!matchesMetalFilter(p.metal, metal, "")) return false;
 
       return true;
     }).sort((a, b) => {
@@ -702,29 +701,11 @@ export default function ProductsPage() {
                 <h3 className="max-w-xs text-2xl sm:text-3xl font-medium leading-tight text-foreground">{activeProduct.name}</h3>
                 <p className="mt-6 text-sm leading-7 text-muted-foreground">{activeProduct.description}</p>
 
-                <div className="mt-8">
-                  <p className="mb-3 text-xs uppercase tracking-widest text-muted-foreground">Metal / Colour</p>
-                  <div className="flex flex-wrap gap-2">
-                    {[activeProduct.metal, "Rose Gold", "White Gold", "Platinum", "Silver"].filter(Boolean).map((m, idx, arr) => {
-                      if (arr.indexOf(m) !== idx) return null;
-                      const isSelected = modalMetal === m;
-                      return (
-                        <button
-                          key={m}
-                          type="button"
-                          onClick={() => setModalMetal(m)}
-                          className={`rounded-full border px-4 py-2 text-xs transition-colors ${
-                            isSelected
-                              ? "border-foreground bg-foreground text-background font-medium"
-                              : "border-border text-foreground hover:border-foreground"
-                          }`}
-                        >
-                          {m}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
+                <MetalSelector
+                  defaultMetal={activeProduct.metal}
+                  value={modalMetal}
+                  onChange={setModalMetal}
+                />
 
                 {isRingCategory(activeProduct.category) && (
                   <RingSizeSelector value={modalRingSize} onChange={setModalRingSize} />
