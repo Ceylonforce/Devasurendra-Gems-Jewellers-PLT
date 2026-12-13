@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
-import { Gem, LayoutDashboard, LogOut, ExternalLink, Sparkles } from "lucide-react";
+import { Camera, Gem, LayoutDashboard, LogOut, ExternalLink, Sparkles } from "lucide-react";
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
@@ -101,6 +101,17 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             Home Collection
           </Link>
           <Link
+            href="/admin/updates"
+            className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${
+              pathname === "/admin/updates"
+                ? "bg-white/10 text-white"
+                : "text-white/60 hover:text-white hover:bg-white/5"
+            }`}
+          >
+            <Camera size={18} />
+            Updates
+          </Link>
+          <Link
             href="/"
             target="_blank"
             className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-white/60 hover:text-white hover:bg-white/5 transition-colors"
@@ -143,6 +154,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </Link>
           <Link href="/admin/home-collection" className={`p-2 ${pathname === "/admin/home-collection" ? "text-white" : "text-white/60 hover:text-white"}`} title="Home Collection">
             <Sparkles size={16} />
+          </Link>
+          <Link href="/admin/updates" className={`p-2 ${pathname === "/admin/updates" ? "text-white" : "text-white/60 hover:text-white"}`} title="Updates">
+            <Camera size={16} />
           </Link>
           <Link href="/" target="_blank" className="p-2 text-white/60 hover:text-white" title="View Store">
             <ExternalLink size={16} />

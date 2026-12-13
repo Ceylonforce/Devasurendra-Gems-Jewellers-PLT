@@ -35,7 +35,7 @@ export function Header() {
   return (
     <div className="contents">
       <header
-        className={`fixed top-4 left-1/2 z-50 hidden w-[92%] max-w-4xl -translate-x-1/2 transition-all duration-300 md:block ${
+        className={`fixed top-4 left-1/2 z-50 hidden w-[94%] max-w-5xl -translate-x-1/2 transition-all duration-300 md:block ${
           isScrolled ? "rounded-full bg-background/85 backdrop-blur-md shadow-lg" : "bg-transparent"
         }`}
         style={{
@@ -60,28 +60,60 @@ export function Header() {
           </Link>
 
           {/* Navigation Links */}
-          <nav className="hidden items-center gap-7 lg:gap-8 md:flex">
+          <nav className="hidden items-center gap-5 lg:gap-7 md:flex">
             <Link
               href="/products"
-              className="text-xs font-medium uppercase tracking-widest text-muted-foreground transition-colors hover:text-foreground"
+              className={`whitespace-nowrap text-xs font-medium uppercase tracking-widest transition-colors hover:text-foreground ${
+                pathname.startsWith("/products")
+                  ? "text-foreground"
+                  : "text-muted-foreground"
+              }`}
             >
               Collection
             </Link>
             <Link
+              href="/services"
+              className={`whitespace-nowrap text-xs font-medium uppercase tracking-widest transition-colors hover:text-foreground ${
+                pathname === "/services"
+                  ? "text-foreground"
+                  : "text-muted-foreground"
+              }`}
+            >
+              Services
+            </Link>
+            <Link
+              href="/updates"
+              className={`whitespace-nowrap text-xs font-medium uppercase tracking-widest transition-colors hover:text-foreground ${
+                pathname === "/updates"
+                  ? "text-foreground"
+                  : "text-muted-foreground"
+              }`}
+            >
+              Updates
+            </Link>
+            <Link
               href="/gallery"
-              className="text-xs font-medium uppercase tracking-widest text-muted-foreground transition-colors hover:text-foreground"
+              className={`whitespace-nowrap text-xs font-medium uppercase tracking-widest transition-colors hover:text-foreground ${
+                pathname === "/gallery"
+                  ? "text-foreground"
+                  : "text-muted-foreground"
+              }`}
             >
               Gallery
             </Link>
             <Link
               href="/our-story"
-              className="text-xs font-medium uppercase tracking-widest text-muted-foreground transition-colors hover:text-foreground"
+              className={`whitespace-nowrap text-xs font-medium uppercase tracking-widest transition-colors hover:text-foreground ${
+                pathname === "/our-story"
+                  ? "text-foreground"
+                  : "text-muted-foreground"
+              }`}
             >
               Our Story
             </Link>
             <Link
               href="/#about"
-              className="text-xs font-medium uppercase tracking-widest text-muted-foreground transition-colors hover:text-foreground"
+              className="whitespace-nowrap text-xs font-medium uppercase tracking-widest text-muted-foreground transition-colors hover:text-foreground"
             >
               About
             </Link>

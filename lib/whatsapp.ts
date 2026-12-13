@@ -116,3 +116,55 @@ export function buildCartWhatsAppUrl(
 
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${message}`;
 }
+
+export interface ServiceInquiryWhatsAppParams {
+  serviceName: string;
+  note?: string;
+}
+
+export function buildServiceInquiryWhatsAppUrl(
+  params: ServiceInquiryWhatsAppParams
+): string {
+  const lines = [
+    "Hello Devasurendra Gems & Jewellers,",
+    "",
+    `I would like to inquire about: ${params.serviceName}`,
+    ...(params.note ? [`Details: ${params.note}`] : []),
+    "",
+    "Please let me know how we can proceed. Thank you!",
+  ];
+
+  const message = encodeURIComponent(lines.join("\n"));
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${message}`;
+}
+
+export interface FeedbackWhatsAppParams {
+  rating: number;
+  topic: string;
+  name?: string;
+  message: string;
+}
+
+export function buildFeedbackWhatsAppUrl(
+  params: FeedbackWhatsAppParams
+): string {
+  const clampedRating = Math.max(1, Math.min(5, Math.round(params.rating)));
+  const stars = `${"★".repeat(clampedRating)}${"☆".repeat(5 - clampedRating)}`;
+  const clientName = params.name?.trim() || "DGJ Client";
+
+  const lines = [
+    "Hello Devasurendra Gems & Jewellers,",
+    "",
+    "I would like to share my client feedback:",
+    "",
+    `Rating: ${stars} (${clampedRating}/5)`,
+    `Topic: ${params.topic}`,
+    `Client: ${clientName}`,
+    `Feedback: ${params.message.trim()}`,
+    "",
+    "Thank you!",
+  ];
+
+  const encoded = encodeURIComponent(lines.join("\n"));
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encoded}`;
+}

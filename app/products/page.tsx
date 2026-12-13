@@ -27,6 +27,11 @@ import { MetalSelector } from "@/components/metal-selector";
 import { isRingCategory } from "@/lib/ring-sizes";
 import { buildMetalFilterOptions, matchesMetalFilter } from "@/lib/metal-filters";
 import type { Product } from "@/lib/products";
+import {
+  buildGemstoneFilterGroups,
+  getDisplayGemLabel,
+  matchesGemstoneFilter,
+} from "@/lib/gemstone-filters";
 import { buildSingleProductWhatsAppUrl } from "@/lib/whatsapp";
 import initialProductsData from "@/data/products.json";
 
@@ -96,10 +101,10 @@ export default function ProductsPage() {
     return ["All", ...list];
   }, [products]);
 
-  const gems = useMemo(() => {
-    const list = Array.from(new Set(products.map((p) => p.gem).filter(Boolean)));
-    return ["All", ...list];
-  }, [products]);
+  const { sapphireOptions, otherGems } = useMemo(
+    () => buildGemstoneFilterGroups(products),
+    [products]
+  );
 
   const metals = useMemo(() => buildMetalFilterOptions(products), [products]);
 
@@ -111,7 +116,9 @@ export default function ProductsPage() {
         const query = search.toLowerCase();
         const matchesName = p.name.toLowerCase().includes(query);
         const matchesCategory = p.category?.toLowerCase().includes(query);
-        const matchesGem = p.gem?.toLowerCase().includes(query);
+        const matchesGem =
+          p.gem?.toLowerCase().includes(query) ||
+          getDisplayGemLabel(p).toLowerCase().includes(query);
         const matchesMetal = p.metal?.toLowerCase().includes(query);
         const matchesDesc = p.description?.toLowerCase().includes(query);
         if (!matchesName && !matchesCategory && !matchesGem && !matchesMetal && !matchesDesc) {
@@ -123,7 +130,7 @@ export default function ProductsPage() {
       if (category !== "All" && p.category !== category) return false;
 
       // Gemstone filter
-      if (gem !== "All" && p.gem !== gem) return false;
+      if (!matchesGemstoneFilter(p, gem)) return false;
 
       // Metal filter
       if (!matchesMetalFilter(p.metal, metal, "")) return false;
@@ -325,51 +332,101 @@ export default function ProductsPage() {
           ))}
         </div>
 
-        {/* Desktop Filter Bar (Gemstone, Metal, Price Brackets) */}
-        <div className="hidden md:flex flex-wrap items-center justify-between gap-4 p-4 rounded-2xl border border-border bg-card/60 mb-8 text-xs">
-          <div className="flex flex-wrap items-center gap-6">
-            {/* Gemstone Filter */}
-            <div className="flex items-center gap-2">
-              <span className="text-muted-foreground font-medium uppercase tracking-wider text-[10px]">Gemstone:</span>
-              <select
-                value={gem}
-                onChange={(e) => setGem(e.target.value)}
-                className="rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs text-foreground outline-none"
-              >
-                {gems.map((g) => (
-                  <option key={g} value={g}>
-                    {g}
-                  </option>
-                ))}
-              </select>
+        {/* Desktop Filter Bar (Gemstone, Metal, Sapphire Varieties) */}
+        <div className="hidden md:flex flex-col gap-3 p-4 rounded-2xl border border-border bg-card/60 mb-8 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center gap-6">
+              {/* Gemstone Filter */}
+              <div className="flex items-center gap-2">
+                <span className="text-muted-foreground font-medium uppercase tracking-wider text-[10px]">Gemstone:</span>
+                <select
+                  value={gem}
+                  onChange={(e) => setGem(e.target.value)}
+                  className="rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs text-foreground outline-none"
+                >
+                  <option value="All">All</option>
+                  {sapphireOptions.length > 0 && (
+                    <optgroup label="Sapphires">
+                      {sapphireOptions.map((opt) => (
+                        <option key={opt.value} value={opt.value}>
+                          {opt.label} ({opt.count})
+                        </option>
+                      ))}
+                    </optgroup>
+                  )}
+                  {otherGems.length > 0 && (
+                    <optgroup label="Other Gemstones">
+                      {otherGems.map((g) => (
+                        <option key={g} value={g}>
+                          {g}
+                        </option>
+                      ))}
+                    </optgroup>
+                  )}
+                </select>
+              </div>
+
+              {/* Metal Filter */}
+              <div className="flex items-center gap-2">
+                <span className="text-muted-foreground font-medium uppercase tracking-wider text-[10px]">Metal:</span>
+                <select
+                  value={metal}
+                  onChange={(e) => setMetal(e.target.value)}
+                  className="rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs text-foreground outline-none"
+                >
+                  {metals.map((m) => (
+                    <option key={m} value={m}>
+                      {m}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
 
-            {/* Metal Filter */}
-            <div className="flex items-center gap-2">
-              <span className="text-muted-foreground font-medium uppercase tracking-wider text-[10px]">Metal:</span>
-              <select
-                value={metal}
-                onChange={(e) => setMetal(e.target.value)}
-                className="rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs text-foreground outline-none"
+            {/* Reset Filters */}
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={clearAllFilters}
+                className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground font-medium underline underline-offset-4"
               >
-                {metals.map((m) => (
-                  <option key={m} value={m}>
-                    {m}
-                  </option>
-                ))}
-              </select>
-            </div>
+                <RotateCcw size={12} /> Clear all filters
+              </button>
+            )}
           </div>
 
-          {/* Reset Filters */}
-          {hasActiveFilters && (
-            <button
-              type="button"
-              onClick={clearAllFilters}
-              className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground font-medium underline underline-offset-4"
-            >
-              <RotateCcw size={12} /> Clear all filters
-            </button>
+          {sapphireOptions.length > 0 && (
+            <div className="flex items-center gap-2 overflow-x-auto border-t border-border/60 pt-3 scrollbar-none">
+              <span className="shrink-0 text-[10px] font-medium uppercase tracking-wider text-muted-foreground mr-1">
+                Sapphire Varieties:
+              </span>
+              {sapphireOptions.map((opt) => {
+                const selected = gem === opt.value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => setGem(selected ? "All" : opt.value)}
+                    aria-pressed={selected}
+                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-medium whitespace-nowrap transition-all ${
+                      selected
+                        ? "border-foreground bg-foreground text-background shadow-xs"
+                        : "border-border bg-background/70 text-muted-foreground hover:border-foreground/50 hover:text-foreground"
+                    }`}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="size-2.5 rounded-full border border-black/15 dark:border-white/25 shrink-0"
+                      style={{ background: opt.swatch }}
+                    />
+                    <span>{opt.label}</span>
+                    <span className={selected ? "opacity-75" : "opacity-55"}>
+                      ({opt.count})
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           )}
         </div>
 
@@ -530,7 +587,7 @@ export default function ProductsPage() {
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-1 sm:gap-3 py-3 sm:py-4">
                   <div className="min-w-0">
                     <p className="mb-0.5 text-[10px] sm:text-xs uppercase tracking-widest text-muted-foreground truncate">
-                      {product.category} {product.gem ? `• ${product.gem}` : ""}
+                      {product.category} {getDisplayGemLabel(product) ? `• ${getDisplayGemLabel(product)}` : ""}
                     </p>
                     <h3 className="text-xs sm:text-sm font-medium text-foreground truncate">{product.name}</h3>
                     <p className="text-[10px] sm:text-[11px] text-muted-foreground mt-0.5 truncate">{product.metal}</p>
@@ -601,22 +658,71 @@ export default function ProductsPage() {
             </div>
 
             {/* Gemstone Filter in Drawer */}
-            <div className="py-4 border-b border-border">
-              <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-3">Gemstone</p>
-              <div className="flex flex-wrap gap-2">
-                {gems.map((g) => (
-                  <button
-                    key={g}
-                    type="button"
-                    onClick={() => setGem(g)}
-                    className={`rounded-full px-3 py-1.5 text-xs transition-colors ${
-                      gem === g ? "bg-foreground text-background font-medium" : "border border-border text-foreground"
-                    }`}
-                  >
-                    {g}
-                  </button>
-                ))}
+            <div className="py-4 border-b border-border space-y-3">
+              <div className="flex items-center justify-between">
+                <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Gemstone</p>
+                <button
+                  type="button"
+                  onClick={() => setGem("All")}
+                  className={`rounded-full px-3 py-1 text-xs transition-colors ${
+                    gem === "All" ? "bg-foreground text-background font-medium" : "border border-border text-foreground"
+                  }`}
+                >
+                  All
+                </button>
               </div>
+
+              {sapphireOptions.length > 0 && (
+                <div>
+                  <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground mb-2">
+                    Sapphires
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {sapphireOptions.map((opt) => (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() => setGem(opt.value)}
+                        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs transition-colors ${
+                          gem === opt.value
+                            ? "bg-foreground text-background font-medium"
+                            : "border border-border text-foreground"
+                        }`}
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="size-2 rounded-full border border-black/15 dark:border-white/25 shrink-0"
+                          style={{ background: opt.swatch }}
+                        />
+                        <span>{opt.label}</span>
+                        <span className="opacity-60 text-[10px]">({opt.count})</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {otherGems.length > 0 && (
+                <div>
+                  <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground mb-2">
+                    Other Gemstones
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {otherGems.map((g) => (
+                      <button
+                        key={g}
+                        type="button"
+                        onClick={() => setGem(g)}
+                        className={`rounded-full px-3 py-1.5 text-xs transition-colors ${
+                          gem === g ? "bg-foreground text-background font-medium" : "border border-border text-foreground"
+                        }`}
+                      >
+                        {g}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Metal Filter in Drawer */}
@@ -696,7 +802,7 @@ export default function ProductsPage() {
                   <X size={18} />
                 </button>
                 <p className="mb-2 text-xs uppercase tracking-[0.3em] text-muted-foreground">
-                  {activeProduct.category} {activeProduct.gem ? `• ${activeProduct.gem}` : ""}
+                  {activeProduct.category} {getDisplayGemLabel(activeProduct) ? `• ${getDisplayGemLabel(activeProduct)}` : ""}
                 </p>
                 <h3 className="max-w-xs text-2xl sm:text-3xl font-medium leading-tight text-foreground">{activeProduct.name}</h3>
                 <p className="mt-6 text-sm leading-7 text-muted-foreground">{activeProduct.description}</p>

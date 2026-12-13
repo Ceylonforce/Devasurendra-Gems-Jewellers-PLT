@@ -1,5 +1,8 @@
 "use client";
 
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
+
 const services = [
   {
     id: 1,
@@ -28,10 +31,17 @@ export function CollectionSection() {
   return (
     <section id="accessories" className="bg-background">
       {/* Section Title */}
-      <div className="px-6 py-20 md:px-12 lg:px-20 md:py-10">
+      <div className="flex flex-wrap items-end justify-between gap-4 px-6 py-20 md:px-12 lg:px-20 md:py-10">
         <h2 className="text-3xl font-medium tracking-tight text-foreground md:text-4xl">
           Our Services
         </h2>
+        <Link
+          href="/services"
+          className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground transition-colors hover:text-foreground"
+        >
+          <span>Explore All Services</span>
+          <ArrowUpRight className="size-3.5" />
+        </Link>
       </div>
 
       {/* Services Grid/Carousel */}
