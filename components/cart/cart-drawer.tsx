@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { X, Plus, Minus, Trash2, ShoppingBag, ArrowRight, ShieldCheck, Gem } from "lucide-react";
 import { useCart } from "@/lib/cart-context";
+import { buildCartWhatsAppUrl, resolveCartItemProductId } from "@/lib/whatsapp";
 
 export function CartDrawer() {
   const { items, isOpen, closeCart, updateQuantity, removeFromCart, totalCount } = useCart();
@@ -95,10 +96,16 @@ export function CartDrawer() {
               </Link>
             </div>
           ) : (
-            items.map((item) => (
+            items.map((item) => {
+              const productHref = `/products/${encodeURIComponent(resolveCartItemProductId(item))}`;
+              return (
               <div key={item.id} className="py-3.5 sm:py-4 flex gap-3 sm:gap-4 items-center">
                 {/* Thumbnail */}
-                <div className="relative h-16 w-16 sm:h-20 sm:w-20 shrink-0 overflow-hidden rounded-xl bg-muted border border-border">
+                <Link
+                  href={productHref}
+                  onClick={closeCart}
+                  className="relative h-16 w-16 sm:h-20 sm:w-20 shrink-0 overflow-hidden rounded-xl bg-muted border border-border hover:opacity-90 transition-opacity"
+                >
                   <Image
                     src={item.image || "/placeholder.svg"}
                     alt={item.name}
@@ -106,7 +113,7 @@ export function CartDrawer() {
                     className="object-cover"
                     sizes="80px"
                   />
-                </div>
+                </Link>
 
                 {/* Details */}
                 <div className="flex flex-1 flex-col justify-between min-w-0">
@@ -115,7 +122,13 @@ export function CartDrawer() {
                       <p className="text-[10px] uppercase tracking-widest text-muted-foreground truncate">
                         {item.category} {item.gem ? `• ${item.gem}` : ""}
                       </p>
-                      <h4 className="text-xs sm:text-sm font-medium text-foreground truncate">{item.name}</h4>
+                      <Link
+                        href={productHref}
+                        onClick={closeCart}
+                        className="block text-xs sm:text-sm font-medium text-foreground truncate hover:underline underline-offset-4"
+                      >
+                        {item.name}
+                      </Link>
                       {item.metal && (
                         <p className="text-[10px] sm:text-[11px] text-muted-foreground mt-0.5">Metal: {item.metal}</p>
                       )}
@@ -156,7 +169,8 @@ export function CartDrawer() {
                   </div>
                 </div>
               </div>
-            ))
+              );
+            })
           )}
         </div>
 
@@ -173,24 +187,11 @@ export function CartDrawer() {
             <button
               type="button"
               onClick={() => {
-                const itemsDetails = items
-                  .map(
-                    (i, idx) =>
-                      `[${idx + 1}] ${i.name}\n` +
-                      `   • Category: ${i.category}${i.gem ? ` (${i.gem})` : ""}\n` +
-                      `   • Metal: ${i.metal}\n` +
-                      (i.description ? `   • Details: ${i.description}\n` : "") +
-                      `   • Quantity: ${i.quantity}`
-                  )
-                  .join("\n\n");
-
-                const message = encodeURIComponent(
-                  `Hello Devasurendra Gems & Jewellers,\n\n` +
-                  `I would like to inquire about purchasing the following pieces from your collection:\n\n` +
-                  `${itemsDetails}\n\n` +
-                  `Please confirm availability and pricing for these pieces. Thank you!`
+                window.open(
+                  buildCartWhatsAppUrl(items),
+                  "_blank",
+                  "noopener,noreferrer"
                 );
-                window.open(`https://wa.me/94767686389?text=${message}`, "_blank");
               }}
               className="w-full rounded-full bg-[#25D366] text-black hover:bg-[#20bd5a] py-3.5 text-xs font-semibold uppercase tracking-widest transition-transform hover:scale-[1.02] flex items-center justify-center gap-2 shadow-md"
             >

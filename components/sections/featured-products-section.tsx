@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, ChevronDown, Heart, Minus, Plus, Search, ShoppingBag, SlidersHorizontal, X } from "lucide-react";
 import { useCart } from "@/lib/cart-context";
+import { buildSingleProductWhatsAppUrl } from "@/lib/whatsapp";
 import initialProductsData from "@/data/products.json";
 
 export type Product = {
@@ -447,28 +448,30 @@ export function FeaturedProductsSection() {
                 <button
                   type="button"
                   onClick={() => {
-                    const message = encodeURIComponent(
-                      `Hello Devasurendra Gems & Jewellers,\n\n` +
-                      `I am interested in ordering this piece:\n\n` +
-                      `✨ Product: ${active.name}\n` +
-                      `💎 Category: ${active.category}${active.gem ? ` (${active.gem})` : ""}\n` +
-                      `🪙 Metal: ${selectedMetal}\n` +
-                      (active.description ? `📝 Details: ${active.description}\n` : "") +
-                      `🔢 Quantity: ${quantity}\n\n` +
-                      `Please confirm availability and assist me with securing this piece. Thank you!`
+                    window.open(
+                      buildSingleProductWhatsAppUrl({
+                        id: active.id,
+                        name: active.name,
+                        category: active.category,
+                        gem: active.gem,
+                        metal: selectedMetal,
+                        description: active.description,
+                        quantity,
+                      }),
+                      "_blank",
+                      "noopener,noreferrer"
                     );
-                    window.open(`https://wa.me/94767686389?text=${message}`, "_blank");
                   }}
                   className="flex w-full items-center justify-center gap-2 rounded-full bg-[#25D366] text-black hover:bg-[#20bd5a] py-3.5 text-xs font-semibold uppercase tracking-wider transition-transform hover:scale-[1.02] shadow-sm"
                 >
                   Inquire / Order via WhatsApp
                 </button>
                 <Link
-                  href="/products"
+                  href={`/products/${encodeURIComponent(String(active.id))}`}
                   onClick={() => setActive(null)}
                   className="block w-full text-center rounded-full border border-border py-3.5 text-xs font-semibold uppercase tracking-wider text-foreground hover:bg-accent transition-colors"
                 >
-                  View in Full Catalog
+                  View Product Page
                 </Link>
               </div>
             </div>

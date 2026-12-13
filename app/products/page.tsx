@@ -23,6 +23,7 @@ import AnimatedThemeToggler from "@/components/ui/animated-theme-toggler";
 import { FooterSection } from "@/components/sections/footer-section";
 import { useCart } from "@/lib/cart-context";
 import type { Product } from "@/lib/products";
+import { buildSingleProductWhatsAppUrl } from "@/lib/whatsapp";
 import initialProductsData from "@/data/products.json";
 
 const fallbackProducts: Product[] = initialProductsData as Product[];
@@ -757,22 +758,31 @@ export default function ProductsPage() {
                 <button
                   type="button"
                   onClick={() => {
-                    const message = encodeURIComponent(
-                      `Hello Devasurendra Gems & Jewellers,\n\n` +
-                      `I am interested in ordering this piece:\n\n` +
-                      `✨ Product: ${activeProduct.name}\n` +
-                      `💎 Category: ${activeProduct.category}${activeProduct.gem ? ` (${activeProduct.gem})` : ""}\n` +
-                      `🪙 Metal: ${modalMetal}\n` +
-                      (activeProduct.description ? `📝 Details: ${activeProduct.description}\n` : "") +
-                      `🔢 Quantity: ${modalQuantity}\n\n` +
-                      `Please confirm availability and assist me with securing this piece. Thank you!`
+                    window.open(
+                      buildSingleProductWhatsAppUrl({
+                        id: activeProduct.id,
+                        name: activeProduct.name,
+                        category: activeProduct.category,
+                        gem: activeProduct.gem,
+                        metal: modalMetal,
+                        description: activeProduct.description,
+                        quantity: modalQuantity,
+                      }),
+                      "_blank",
+                      "noopener,noreferrer"
                     );
-                    window.open(`https://wa.me/94767686389?text=${message}`, "_blank");
                   }}
                   className="flex w-full items-center justify-center gap-2 rounded-full bg-[#25D366] text-black hover:bg-[#20bd5a] py-3.5 text-xs font-semibold uppercase tracking-wider transition-transform hover:scale-[1.02] shadow-sm"
                 >
                   Inquire / Order via WhatsApp
                 </button>
+                <Link
+                  href={`/products/${encodeURIComponent(activeProduct.id)}`}
+                  onClick={() => setActiveProduct(null)}
+                  className="block w-full text-center rounded-full border border-border py-3.5 text-xs font-semibold uppercase tracking-wider text-foreground hover:bg-accent transition-colors"
+                >
+                  View Product Page
+                </Link>
               </div>
             </div>
           </div>
