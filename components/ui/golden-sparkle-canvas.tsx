@@ -11,10 +11,15 @@ interface GoldenSparkleCanvasProps {
 }
 
 const MOTION_PERMISSION_EVENT = "dgj-motion-permission-granted";
+let motionPermissionAttempted = false;
 
 type PermissionCapableEvent = {
   requestPermission?: () => Promise<"granted" | "denied">;
 };
+
+export function hasAttemptedMotionPermission(): boolean {
+  return motionPermissionAttempted;
+}
 
 export function needsDeviceMotionPermission(): boolean {
   if (typeof window === "undefined") return false;
@@ -28,30 +33,45 @@ export function needsDeviceMotionPermission(): boolean {
 
 export async function requestDeviceMotionPermission(): Promise<"granted" | "denied"> {
   if (typeof window === "undefined") return "denied";
+  motionPermissionAttempted = true;
+
   const doe = window.DeviceOrientationEvent as unknown as PermissionCapableEvent | undefined;
   const dme = window.DeviceMotionEvent as unknown as PermissionCapableEvent | undefined;
 
   let anyGranted = false;
-  try {
-    if (typeof doe?.requestPermission === "function") {
-      const res = await doe.requestPermission();
-      if (res === "granted") anyGranted = true;
-    } else if ("DeviceOrientationEvent" in window) {
-      anyGranted = true;
+  const requests: Promise<void>[] = [];
+
+  // Invoke both requestPermission() calls synchronously inside the user gesture
+  if (typeof doe?.requestPermission === "function") {
+    try {
+      requests.push(
+        doe.requestPermission().then((res) => {
+          if (res === "granted") anyGranted = true;
+        })
+      );
+    } catch {
+      // Ignore orientation permission error
     }
-  } catch {
-    // Ignore orientation permission rejection and still try motion
+  } else if ("DeviceOrientationEvent" in window) {
+    anyGranted = true;
   }
 
-  try {
-    if (typeof dme?.requestPermission === "function") {
-      const res = await dme.requestPermission();
-      if (res === "granted") anyGranted = true;
-    } else if ("DeviceMotionEvent" in window) {
-      anyGranted = true;
+  if (typeof dme?.requestPermission === "function") {
+    try {
+      requests.push(
+        dme.requestPermission().then((res) => {
+          if (res === "granted") anyGranted = true;
+        })
+      );
+    } catch {
+      // Ignore motion permission error
     }
-  } catch {
-    // Ignore motion permission rejection
+  } else if ("DeviceMotionEvent" in window) {
+    anyGranted = true;
+  }
+
+  if (requests.length > 0) {
+    await Promise.allSettled(requests);
   }
 
   if (anyGranted) {
@@ -505,13 +525,20 @@ export function GoldenSparkleCanvas({
       window.removeEventListener("click", handleSilentUnlock, true);
     };
     const handleSilentUnlock = () => {
-      if (silentUnlockAttempted) return;
+      if (silentUnlockAttempted || motionPermissionAttempted) {
+        detachSilentUnlock();
+        return;
+      }
       silentUnlockAttempted = true;
       detachSilentUnlock();
       requestDeviceMotionPermission().catch(() => {});
     };
 
-    if (window.isSecureContext && needsDeviceMotionPermission()) {
+    if (
+      window.isSecureContext &&
+      needsDeviceMotionPermission() &&
+      !motionPermissionAttempted
+    ) {
       window.addEventListener("touchend", handleSilentUnlock, {
         capture: true,
         passive: true,

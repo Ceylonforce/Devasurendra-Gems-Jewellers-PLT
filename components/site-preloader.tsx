@@ -1,11 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ArrowRight } from "lucide-react";
+import {
+  needsDeviceMotionPermission,
+  requestDeviceMotionPermission,
+} from "@/components/ui/golden-sparkle-canvas";
 
 // Persists across Next.js client-side route transitions, resets on full page load / refresh
 let hasPlayedPreloader = false;
 
-type Phase = "loading" | "revealing" | "opening" | "done";
+type Phase = "loading" | "ready" | "revealing" | "opening" | "done";
 
 export function SitePreloader() {
   const [phase, setPhase] = useState<Phase>(() => (hasPlayedPreloader ? "done" : "loading"));
@@ -17,6 +22,37 @@ export function SitePreloader() {
   const allReadyRef = useRef(false);
   const startedAtRef = useRef<number>(0);
   const reducedMotionRef = useRef(false);
+  const revealTimerRef = useRef(0);
+  const doneTimerRef = useRef(0);
+  const cancelledRef = useRef(false);
+  const enteringRef = useRef(false);
+
+  const startRevealSequence = useCallback(() => {
+    if (cancelledRef.current) return;
+    setPhase("revealing");
+
+    const isReduced = reducedMotionRef.current;
+    revealTimerRef.current = window.setTimeout(() => {
+      if (cancelledRef.current) return;
+      setPhase("opening");
+      doneTimerRef.current = window.setTimeout(() => {
+        if (cancelledRef.current) return;
+        hasPlayedPreloader = true;
+        setPhase("done");
+      }, isReduced ? 260 : 780);
+    }, isReduced ? 80 : 180);
+  }, []);
+
+  const handleExplore = async () => {
+    if (enteringRef.current) return;
+    enteringRef.current = true;
+
+    // Call requestPermission synchronously inside the button tap gesture for iOS Safari
+    const permissionPromise = requestDeviceMotionPermission();
+    await permissionPromise.catch(() => {});
+
+    startRevealSequence();
+  };
 
   // Lock page scroll while preloader is active
   useEffect(() => {
@@ -53,6 +89,7 @@ export function SitePreloader() {
     }
 
     let cancelled = false;
+    cancelledRef.current = false;
     startedAtRef.current = performance.now();
 
     const weights = {
@@ -162,8 +199,6 @@ export function SitePreloader() {
     });
 
     let rafId = 0;
-    let revealTimer = 0;
-    let doneTimer = 0;
     let revealTriggered = false;
     const MIN_VISIBLE_MS = 650;
 
@@ -186,18 +221,17 @@ export function SitePreloader() {
       if (allReadyRef.current && displayProgressRef.current >= 99.6 && elapsed >= MIN_VISIBLE_MS && !revealTriggered) {
         revealTriggered = true;
         setDisplayProgress(100);
-        setPhase("revealing");
 
-        const isReduced = reducedMotionRef.current;
-        revealTimer = window.setTimeout(() => {
-          if (cancelled) return;
-          setPhase("opening");
-          doneTimer = window.setTimeout(() => {
-            if (cancelled) return;
-            hasPlayedPreloader = true;
-            setPhase("done");
-          }, isReduced ? 260 : 780);
-        }, isReduced ? 80 : 180);
+        const requiresIosMotionTap =
+          !reducedMotionRef.current &&
+          window.isSecureContext &&
+          needsDeviceMotionPermission();
+
+        if (requiresIosMotionTap) {
+          setPhase("ready");
+        } else {
+          startRevealSequence();
+        }
         return;
       }
 
@@ -208,15 +242,17 @@ export function SitePreloader() {
 
     return () => {
       cancelled = true;
+      cancelledRef.current = true;
       window.clearTimeout(safetyTimer);
-      window.clearTimeout(revealTimer);
-      window.clearTimeout(doneTimer);
+      window.clearTimeout(revealTimerRef.current);
+      window.clearTimeout(doneTimerRef.current);
       window.cancelAnimationFrame(rafId);
     };
-  }, []);
+  }, [startRevealSequence]);
 
   if (phase === "done") return null;
 
+  const isReady = phase === "ready";
   const isRevealing = phase === "revealing";
   const isOpening = phase === "opening";
   const pct = Math.min(100, Math.max(0, displayProgress));
@@ -312,10 +348,26 @@ export function SitePreloader() {
           )}
         </div>
 
-        {/* Minimal Loading Percentage (pl-[0.32em] offsets trailing tracking) */}
-        <p className="mt-6 pl-[0.32em] text-center text-[11px] font-medium uppercase tracking-[0.32em] tabular-nums text-neutral-500 dark:text-neutral-400">
-          {roundedPct}%
-        </p>
+        {/* Minimal Loading Percentage OR iOS Explore Reveal Button */}
+        {isReady ? (
+          <div className="mt-7 flex flex-col items-center gap-3 animate-fade-in">
+            <button
+              type="button"
+              onClick={handleExplore}
+              className="group inline-flex items-center gap-2.5 rounded-full border border-[#c9a962]/55 bg-transparent px-7 py-3 text-[11px] font-medium uppercase tracking-[0.28em] text-neutral-900 dark:text-[#f5e1a4] transition-all hover:border-[#c9a962] hover:bg-[#c9a962]/10 active:scale-95"
+            >
+              <span className="pl-[0.28em]">Explore</span>
+              <ArrowRight className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5" />
+            </button>
+            <p className="pl-[0.24em] text-[9px] uppercase tracking-[0.24em] text-neutral-400 dark:text-neutral-500">
+              Interactive Motion Experience
+            </p>
+          </div>
+        ) : (
+          <p className="mt-6 pl-[0.32em] text-center text-[11px] font-medium uppercase tracking-[0.32em] tabular-nums text-neutral-500 dark:text-neutral-400">
+            {roundedPct}%
+          </p>
+        )}
       </div>
     </div>
   );
