@@ -6,7 +6,7 @@ import { ArrowDown, Gem } from "lucide-react"
 const splashImages = [
   { src: "/images/hero-side-1.jpg", className: "dgj-splash-image dgj-splash-image-one" },
   { src: "/images/mono-2.png", className: "dgj-splash-image dgj-splash-image-two" },
-  { src: "/images/hero-side-3.png", className: "dgj-splash-image dgj-splash-image-three" },
+  { src: "/images/hero-side-3.webp", className: "dgj-splash-image dgj-splash-image-three" },
 ]
 
 export function SmoothScrollHero() {

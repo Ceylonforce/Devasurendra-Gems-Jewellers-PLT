@@ -211,7 +211,7 @@ export function TechnologySection() {
               }}
             >
               <Image
-                src="/images/hero-side-0.png"
+                src="/images/hero-side-0.webp"
                 alt="Blue Sapphire and Diamond ring"
                 fill
                 className="object-cover"

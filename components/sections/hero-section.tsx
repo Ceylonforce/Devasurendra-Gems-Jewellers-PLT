@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { GoldenSparkleCanvas } from "@/components/ui/golden-sparkle-canvas";
 
 const titleLines = [
   { text: "DEVASURENDRA", overlay: "A" },
@@ -26,19 +27,19 @@ const sideImages = [
     span: 1,
   },
   {
-    src: "/images/hero-side-2.png",
+    src: "/images/hero-side-2.webp",
     alt: "Sapphire and emerald jewellery details",
     position: "left",
     span: 1,
   },
   {
-    src: "/images/hero-side-3.png",
+    src: "/images/hero-side-3.webp",
     alt: "Diamond bracelet in a luxury jewellery setting",
     position: "right",
     span: 1,
   },
   {
-    src: "/images/hero-side-4.png",
+    src: "/images/hero-side-4.webp",
     alt: "Ruby earrings and gold rings",
     position: "right",
     span: 1,
@@ -47,11 +48,9 @@ const sideImages = [
 
 export function HeroSection() {
   const sectionRef = useRef<HTMLElement>(null);
-  const videoRef = useRef<HTMLVideoElement>(null);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [viewport, setViewport] = useState<"pending" | "mobile" | "desktop">("pending");
   const isMobile = viewport === "mobile";
-  const isViewportReady = viewport !== "pending";
 
   useEffect(() => {
     const media = window.matchMedia("(max-width: 767px)");
@@ -100,14 +99,14 @@ export function HeroSection() {
   const imageProgress = Math.max(0, Math.min(1, (scrollProgress - 0.2) / 0.8));
 
   // Mobile 2-phase choreography:
-  // Phase 1 (0.2 -> 0.48): hero video finishes and fades out cleanly
-  // Phase 2 (0.42 -> 0.92): screen splits into two equal halves showing hero-side-0.png and hero-side-3.png
+  // Phase 1 (0.22 -> 0.48): golden sparkle fades out smoothly
+  // Phase 2 (0.24 -> 0.70): split halves reveal synchronously behind the sparkle so there is zero black gap
   const mobileVideoFade = Math.max(0, Math.min(1, (scrollProgress - 0.22) / 0.26));
   const easedMobileVideoFade = mobileVideoFade * mobileVideoFade * (3 - 2 * mobileVideoFade);
   const mobileVideoOpacity = 1 - easedMobileVideoFade;
   const mobileVideoScale = 1 + easedMobileVideoFade * 0.06;
 
-  const mobileSplitRaw = Math.max(0, Math.min(1, (scrollProgress - 0.42) / 0.5));
+  const mobileSplitRaw = Math.max(0, Math.min(1, (scrollProgress - 0.24) / 0.46));
   const mobileSplitProgress = mobileSplitRaw * mobileSplitRaw * (3 - 2 * mobileSplitRaw);
   const mobileSplitImageScale = 1.08 - mobileSplitProgress * 0.08;
 
@@ -124,21 +123,10 @@ export function HeroSection() {
 
   const rightVisibleImages = sideImages.filter((img) => img.position === "right");
 
-  // Desktop crossfade from video to hero-side-0.png once center container narrows
+  // Desktop crossfade from sparkle canvas to hero-side-0.webp once center container narrows
   const rawCropFade = Math.max(0, Math.min(1, (imageProgress - 0.8) / 0.18));
   const croppedImageOpacity = rawCropFade * rawCropFade * (3 - 2 * rawCropFade);
   const isVideoHidden = isMobile ? mobileVideoOpacity <= 0.005 : croppedImageOpacity >= 0.999;
-
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video || !isViewportReady) return;
-
-    if (isVideoHidden) {
-      video.pause();
-    } else if (video.paused) {
-      video.play().catch(() => { });
-    }
-  }, [isVideoHidden, isViewportReady, viewport]);
 
   return (
     <section ref={sectionRef} className="relative bg-background">
@@ -154,38 +142,11 @@ export function HeroSection() {
                 visibility: isVideoHidden ? "hidden" : "visible",
               }}
             >
-              <video
-                key={viewport}
-                ref={videoRef}
-                data-hero-video="true"
-                poster="/images/hero-poster-mobile.jpg"
-                aria-label="Modern DGJ jewellery collection with gemstone details"
-                autoPlay
-                loop
-                muted
-                playsInline
-                preload="auto"
-                className="absolute inset-0 h-full w-full object-cover will-change-transform"
+              <GoldenSparkleCanvas
+                paused={isVideoHidden}
+                className="absolute inset-0 h-full w-full will-change-transform"
                 style={{ transform: `scale(${mobileVideoScale})` }}
-              >
-                {isViewportReady && (
-                  <>
-                    <source
-                      src="/images/hero-mono-mobile.av1.mp4?v=4"
-                      type='video/mp4; codecs="av01.0.08M.08.0.111.01.01.01.0"'
-                    />
-                    <source
-                      src="/images/hero-mono-mobile.hevc.mp4?v=4"
-                      type='video/mp4; codecs="hvc1.1.6.L120.B0"'
-                    />
-                    <source
-                      src="/images/hero-mono-mobile.mp4?v=4"
-                      type='video/mp4; codecs="avc1.640028"'
-                    />
-                    <source src="/images/hero-mono-mobile.mp4?v=4" type="video/mp4" />
-                  </>
-                )}
-              </video>
+              />
               <div
                 className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center px-4"
                 style={{ opacity: textOpacity }}
@@ -228,7 +189,7 @@ export function HeroSection() {
                 }}
               >
                 <Image
-                  src="/images/hero-side-0.png"
+                  src="/images/hero-side-0.webp"
                   alt="Modern DGJ jewellery collection with gemstone details"
                   fill
                   priority
@@ -244,7 +205,7 @@ export function HeroSection() {
                 }}
               >
                 <Image
-                  src="/images/hero-side-3.png"
+                  src="/images/hero-side-3.webp"
                   alt="Ruby and diamond luxury ring"
                   fill
                   priority
@@ -301,47 +262,20 @@ export function HeroSection() {
                   borderRadius: `${borderRadius}px`,
                 }}
               >
-                <video
-                  key={viewport}
-                  ref={videoRef}
-                  data-hero-video="true"
-                  poster="/images/hero-poster.jpg"
-                  aria-label="Modern DGJ jewellery collection with gemstone details"
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
-                  preload="auto"
-                  className="absolute inset-0 z-10 h-full w-full object-cover"
+                <GoldenSparkleCanvas
+                  paused={isVideoHidden}
+                  className="absolute left-1/2 top-0 z-10 h-full w-screen -translate-x-1/2"
                   style={{
                     opacity: isVideoHidden ? 0 : 1,
                     visibility: isVideoHidden ? "hidden" : "visible",
                   }}
-                >
-                  {isViewportReady && (
-                    <>
-                      <source
-                        src="/images/hero-mono.av1.mp4?v=3"
-                        type='video/mp4; codecs="av01.0.08M.08.0.111.01.01.01.0"'
-                      />
-                      <source
-                        src="/images/hero-mono.vp9.webm?v=3"
-                        type='video/webm; codecs="vp9"'
-                      />
-                      <source
-                        src="/images/hero-mono.mp4?v=3"
-                        type='video/mp4; codecs="avc1.640028"'
-                      />
-                      <source src="/images/hero-mono.mp4?v=3" type="video/mp4" />
-                    </>
-                  )}
-                </video>
+                />
                 <Image
-                  src="/images/hero-side-0.png"
+                  src="/images/hero-side-0.webp"
                   alt="Modern DGJ jewellery collection with gemstone details"
                   fill
                   priority
-                  className="pointer-events-none absolute inset-0 z-[15] object-cover object-center will-change-[opacity] transition-opacity duration-200 ease-out"
+                  className="pointer-events-none absolute inset-0 z-[15] object-cover object-center will-change-[opacity]"
                   style={{ opacity: croppedImageOpacity }}
                 />
                 <div
